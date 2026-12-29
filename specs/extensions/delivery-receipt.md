@@ -134,7 +134,7 @@ A server that will issue delivery receipts for a route declares it in the 402 re
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "version": { "type": "integer", "const": 1 },
+          "version": { "type": "integer", "enum": [1, 2] },
           "issuer": { "type": "string" },
           "keyDirectory": { "type": "string", "format": "uri" },
           "algorithms": {
@@ -154,7 +154,7 @@ A server that will issue delivery receipts for a route declares it in the 402 re
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `version` | integer | Yes | Receipt payload version the server will sign. Currently `1`. |
+| `version` | integer | Yes | Receipt payload version the server will sign: `1` (§5.2) or `2` (§5.2.1). |
 | `issuer` | string | Yes | Origin of the signer. MUST equal the origin of `keyDirectory`. |
 | `keyDirectory` | string | Yes | **Stable** HTTPS URL of the current key directory (§7.1). |
 | `algorithms` | string[] | Yes | Algorithms of the signatures every receipt will carry (§6). MUST include `ed25519` and `ml-dsa-65`. |
@@ -218,6 +218,38 @@ Servers MUST derive every field from data they hold at settle time: the verified
 requirements, the facilitator's `SettleResponse`, the response produced by the handler and the directory epoch they
 publish. Fields MUST NOT be copied from client-supplied text, except `paymentId`.
 
+A verifier MUST read `version` before it checks any other member, because the version decides which members are
+expected. A version it does not implement fails `integrity` with the code `PAYLOAD_VERSION`; it is not reported as a
+malformed payload of a version it does implement.
+
+#### 5.2.1 Payload version 2: `destination`
+
+With some settlement backends the payer's transfer does not reach the merchant: the payer deposits on one network and
+the backend delivers to the merchant on another. The fields of §5.2 then describe the deposit. Version 2 is version 1,
+with `version` equal to `2`, plus one member that describes the delivery to the merchant:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `destination` | object \| null | Yes | The second transfer, or `null` when the payment has none. |
+| `destination.network` | string | Yes | CAIP-2 network the merchant receives on. |
+| `destination.asset` | string | Yes | Asset the merchant receives. |
+| `destination.amount` | string | Yes | Amount the merchant receives, in atomic units. |
+| `destination.recipient` | string | Yes | Merchant address on `destination.network`. |
+| `destination.transaction` | string \| null | Yes | Delivery transaction reported by the settlement, or `null` when it reports none. MUST NOT be empty. |
+| `destination.logIndex` | integer \| null | Yes | As `logIndex` in §5.2, for the transfer that paid `destination.recipient`. MUST be `null` when `destination.transaction` is `null`. |
+
+`destination` has exactly these six members. It is `null` unless the accepted requirements use one of the following
+delivery methods, and MUST NOT be `null` when they do:
+
+| `extra.assetDeliveryMethod` | First four members | `destination.transaction` |
+|---|---|---|
+| `near-intents` (`exact`, NEAR Intents) | the same members of the accepted `extra.destination` | `SettleResponse.extra.destinationTxHash` |
+
+Other delivery methods are registered by amending this table. The signed message (§5.3), the signature pair and the
+key directory do not change, and version 1 receipts keep their bytes and their `receiptId`. A version 1 receipt for
+such a payment remains valid; it only describes the deposit. A server that issues version 2 declares `"version": 2`
+(§4); a verifier that implements only version 1 rejects its receipts.
+
 ### 5.3 Wire object and signed message
 
 ```json
@@ -262,8 +294,12 @@ the response body that the server hands to the transport for this request, **bef
 (i.e. the identity representation). A client computes the digest over the body after removing content-coding (what
 `fetch()` returns from `arrayBuffer()`).
 
-A server MUST NOT issue a body-mode receipt when it cannot observe the whole body — for example when the payment flow
-settles before the handler runs. Streamed routes use §5.6.
+A server MUST NOT issue a body-mode receipt when it cannot observe the whole body. Streamed routes use §5.6.
+
+When the payment flow settles before the handler runs (`upfront`, which NEAR Intents always uses), there is no body
+yet at settlement. A server that buffers the response MAY sign the receipt when the handler has finished, before it
+sends the headers, and add it to the `PAYMENT-RESPONSE` of the completed settlement. If signing fails, the payment is
+already settled: the server SHOULD send the response without a receipt.
 
 ### 5.5 Delivery by reference (default) and header budget
 
@@ -598,6 +634,9 @@ Inside the x402 session the client MUST check:
 - `payload.payer` = `SettleResponse.payer` (case-insensitive for EVM addresses);
 - `payload.scheme`, `payload.asset`, `payload.payTo` equal the requirements the client accepted;
 - `payload.amount` = `SettleResponse.amount` when present, otherwise the accepted `amount`;
+- in payload version 2, `payload.destination` is `null` exactly when the accepted requirements have no second transfer
+  (§5.2.1); otherwise its `network`, `asset`, `amount` and `recipient` equal the accepted `extra.destination`, and its
+  `transaction` equals the delivery transaction of the `SettleResponse`, or is `null` when that reports none;
 - `payload.resourceUrl` and `payload.method` equal the request the client made;
 - `payload.paymentId` equals the `payment-identifier` id the client sent, if any;
 - when the `SettleResponse` also carries an `offer-receipt` receipt, the rule of §2.1.
@@ -749,6 +788,8 @@ framing registered for that transport. Implementations MUST document what they h
 - **What a receipt proves.** A valid receipt proves that the issuer's authorized key signed the stated settlement
   locator and content commitment at `issuedAt`. It does not prove that the content is correct, lawful or useful, and
   it does not by itself prove that the transfer happened — check `transaction`/`logIndex` on chain for that.
+- **Two transfers, one signed link.** With a `destination` (§5.2.1), each transfer can be checked on its own network.
+  That the deposit caused the delivery is the issuer's signed statement; neither network shows it.
 - **Self-issued.** The issuer is normally the seller. A receipt is therefore an admission by the seller, which is
   what a buyer needs in a dispute; it is not an independent witness. Independent attestation requires a
   third-party issuer accepted by explicit verifier policy (§8.2).
@@ -806,6 +847,7 @@ framing registered for that transport. Implementations MUST document what they h
 
 | Version | Date | Changes | Author |
 |---|---|---|---|
+| 0.3 (proposal) | 2026-12-29 | Payload version 2: `destination`, the second transfer of a payment delivered to the merchant on another network (§5.2.1, §8.3, §12), proposed by @slyaidevelop in x402-foundation/x402#3758. `version` is checked before the other members, with the defined code `PAYLOAD_VERSION` (§5.2). Vectors in `delivery-receipt.v2.vectors.json` (A.8). Payload version 1 is unchanged. | FractalAI (FRACTAL AI S.A.S.) |
 | 0.1 | 2026-10-09 | Initial draft. | FractalAI (FRACTAL AI S.A.S.) |
 | 0.2.1 | 2026-10-10 | Decisions from public review (x402-foundation/x402#3758): receipts delivered **by reference by default** — `PAYMENT-RESPONSE` carries `{ receiptId, receiptUrl, digest }` within a stated 1 KB budget, the receipt is served immutable as JCS at a URL addressed by `receiptId`, `digest` checked before parsing, nothing in the body (§5.1, §5.5, §10); relationship to the legacy `x402-served` profile (§2.2); stream terminal values only in the terminal `x402-delivery-receipt` event (never an HTTP trailer), nested `reference`, browser `EventSource` rules, and a 15-minute SSE session fixture (§5.6, Appendix B). From a separate adversarial (red-team) review: no split verdict between paths (archival checks every signature); pinned verifiers enforce a remembered epoch; `valid` means five levels and never follows a verifier error; reference URLs checked before fetching; SSE CR normalisation, event-name and end-of-stream rules; registered framings only; `-0` and lone surrogates outside the signed subset; duplicate members MUST be rejected; epoch bounds fail instead of truncating; Ed25519 strict verification stated (§6.1). | FractalAI (FRACTAL AI S.A.S.) Post-review addenda: §8.2 relationship to `payee-name` (delivery is not payee identity); Appendix A table of which runtime verified each row, plus an OpenSSL-only check. Appendix A.6: worked directory-root example and the digests of common wrong projections (public review). |
 | 0.2 | 2026-10-09 | From public review (x402-foundation/x402#3758): signed octets stated unambiguously with test vectors (Appendix A); `signatures[]` with an `ed25519` (session) + `ml-dsa-65` (archival) pair, directory signed by the same pair; `keyDirectoryEpoch`/`keyDirectoryDigest` in the payload, stable directory URL with per-epoch archives and chaining; stream mode; corrected `offer-receipt` framing and composition rule (§2, §2.1). The wire object of v0.1 (`alg`/`kid`/`signature`) is replaced; payload and domain identifiers stay at version 1 while the extension is a draft. | FractalAI (FRACTAL AI S.A.S.) |
@@ -1005,6 +1047,15 @@ compared only for codes this specification defines (`KEY_DIRECTORY_DIGEST_MISMAT
 `DELIVERY_UNCONFIRMED`: the `delivery` level was not evaluated because the client holds no observed content to
 compare). Other codes in the file are diagnostics of the reference implementation. This convention restates §8.1
 and adds no requirement to it.
+
+### A.8 Vectors for payload version 2
+
+`delivery-receipt.v2.vectors.json` has the format of A.7 and its own `expectedVerdicts`. `reason.code` is also compared
+for the codes it lists in `definedCodes` (`PAYLOAD_VERSION`, §5.2). The fixtures are signed with the seeds of
+Appendix B; networks, addresses and transactions are placeholders. Among the rejections: a changed `network`, `asset`,
+`amount`, `recipient` or `transaction`, a second transfer that was left out or invented, a missing or additional
+member, and an unknown version. One case is not specific to version 2: a receipt whose `ed25519` signature is broken
+and whose `ml-dsa-65` signature is good fails on both paths (§6.1).
 
 ## Appendix B. End-to-end vector
 

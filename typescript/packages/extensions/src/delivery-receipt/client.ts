@@ -23,6 +23,7 @@ import {
   receiptSignedMessage,
   sha256Hex,
 } from "./encoding";
+import { acceptedDestination } from "./destination";
 import { computeStreamDigest, parseSse, splitSseStream } from "./stream";
 import {
   ARCHIVAL_ALGORITHM,
@@ -32,8 +33,11 @@ import {
   type DeliveryReceipt,
   type DeliveryReceiptDeclarationInfo,
   type DeliveryReceiptPayload,
+  type DeliveryReceiptPayloadV1,
   type DeliveryReceiptSettleInfo,
   type KeyDirectoryEntry,
+  type ReceiptDestination,
+  type ReceiptPayloadVersion,
   type ReceiptVerificationLevels,
   type ReceiptVerificationResult,
   type StreamTrailer,
@@ -193,9 +197,9 @@ export interface VerifyDeliveryReceiptOptions {
   offline?: boolean;
 }
 
-type FieldType = "string" | "int" | "nstring" | "nint" | "hex64" | "object" | "pint";
+type FieldType = "string" | "int" | "nstring" | "nint" | "hex64" | "object" | "nobject" | "pint";
 
-const PAYLOAD_FIELDS: Record<keyof DeliveryReceiptPayload, FieldType> = {
+const PAYLOAD_FIELDS_V1: Record<keyof DeliveryReceiptPayloadV1, FieldType> = {
   version: "int",
   issuer: "string",
   resourceUrl: "string",
@@ -215,6 +219,21 @@ const PAYLOAD_FIELDS: Record<keyof DeliveryReceiptPayload, FieldType> = {
   keyDirectoryEpoch: "pint",
   keyDirectoryDigest: "hex64",
   issuedAt: "int",
+};
+
+/** Members of each payload version this verifier knows (§5.2, §5.2.1). */
+const PAYLOAD_FIELDS: Record<ReceiptPayloadVersion, Record<string, FieldType>> = {
+  1: PAYLOAD_FIELDS_V1,
+  2: { ...PAYLOAD_FIELDS_V1, destination: "nobject" },
+};
+
+const DESTINATION_FIELDS: Record<keyof ReceiptDestination, FieldType> = {
+  network: "string",
+  asset: "string",
+  amount: "string",
+  recipient: "string",
+  transaction: "nstring",
+  logIndex: "nint",
 };
 
 /**
@@ -241,6 +260,8 @@ function hasType(v: unknown, t: FieldType): boolean {
       return typeof v === "string" && HEX64.test(v);
     case "object":
       return !!v && typeof v === "object" && !Array.isArray(v);
+    case "nobject":
+      return v === null || hasType(v, "object");
   }
 }
 
@@ -266,7 +287,23 @@ function deliveryOk(d: Record<string, unknown>): boolean {
 }
 
 /**
- * Structural check of the payload (§5.2): exactly the v1 fields, with the declared types.
+ * Structural check of a version 2 `destination` (§5.2.1).
+ *
+ * @param d - Candidate destination, already known to be null or an object
+ * @returns Whether it is well-formed
+ */
+function destinationOk(d: Record<string, unknown> | null): boolean {
+  if (d === null) return true;
+  return (
+    Object.keys(d).length === Object.keys(DESTINATION_FIELDS).length &&
+    Object.entries(DESTINATION_FIELDS).every(([k, t]) => hasType(d[k], t)) &&
+    d.transaction !== "" &&
+    (d.transaction !== null || d.logIndex === null)
+  );
+}
+
+/**
+ * Structural check of the payload (§5.2): exactly the fields of its version, with their types.
  *
  * @param p - Candidate payload
  * @returns Reason code or null
@@ -277,13 +314,16 @@ function payloadError(p: unknown): string | null {
   // The version decides which members are expected, so it is checked before counting them: a later
   // version with one more member must be reported as an unknown version, not as a malformed v1.
   if (!hasType(obj.version, "int")) return "PAYLOAD_FIELD_version";
-  if (obj.version !== 1) return "PAYLOAD_VERSION";
-  if (Object.keys(obj).length !== Object.keys(PAYLOAD_FIELDS).length) return "PAYLOAD_FIELDS";
-  for (const [k, t] of Object.entries(PAYLOAD_FIELDS)) {
+  if (obj.version !== 1 && obj.version !== 2) return "PAYLOAD_VERSION";
+  const fields = PAYLOAD_FIELDS[obj.version];
+  if (Object.keys(obj).length !== Object.keys(fields).length) return "PAYLOAD_FIELDS";
+  for (const [k, t] of Object.entries(fields)) {
     if (!hasType(obj[k], t)) return `PAYLOAD_FIELD_${k}`;
   }
   if (!deliveryOk(obj.delivery as Record<string, unknown>)) return "PAYLOAD_FIELD_delivery";
   if ((obj.transaction as string).length === 0) return "PAYLOAD_FIELD_transaction";
+  if (obj.version === 2 && !destinationOk(obj.destination as Record<string, unknown> | null))
+    return "PAYLOAD_FIELD_destination";
   try {
     if (new URL(obj.issuer as string).origin !== obj.issuer) return "PAYLOAD_FIELD_issuer";
     new URL(obj.resourceUrl as string);
@@ -323,6 +363,37 @@ const sameAddress = (a: unknown, b: unknown): boolean =>
   typeof a === "string" &&
   typeof b === "string" &&
   (a === b || (/^0x[0-9a-fA-F]{40}$/.test(a) && a.toLowerCase() === b.toLowerCase()));
+
+/**
+ * Binding of a version 2 `destination` (§8.3): against the terms the client accepted, and against
+ * the delivery transaction its SettleResponse reported.
+ *
+ * @param destination - Signed destination
+ * @param e - What the client observed
+ * @returns Checks as `[field, matches]`
+ */
+function destinationChecks(
+  destination: ReceiptDestination | null,
+  e: ReceiptExpectations,
+): [string, boolean][] {
+  const checks: [string, boolean][] = [];
+  if (e.requirements) {
+    const terms = acceptedDestination(e.requirements);
+    // Present exactly when the accepted terms have a second transfer: neither left out nor added.
+    if (!terms || !destination) return [["destination", !terms && !destination]];
+    checks.push(
+      ["destination.network", destination.network === terms.network],
+      ["destination.asset", sameAddress(destination.asset, terms.asset)],
+      ["destination.amount", destination.amount === terms.amount],
+      ["destination.recipient", sameAddress(destination.recipient, terms.recipient)],
+    );
+  }
+  if (e.settle && destination) {
+    const reported = e.settle.extra?.destinationTxHash ?? null;
+    checks.push(["destination.transaction", destination.transaction === reported]);
+  }
+  return checks;
+}
 
 /**
  * Settlement binding (§8.3). Returns null when nothing was expected, else the mismatching fields.
@@ -373,6 +444,7 @@ function settlementMismatches(
       ["amount", e.settle?.amount !== undefined || payload.amount === e.requirements.amount],
     );
   }
+  if (payload.version === 2) checks.push(...destinationChecks(payload.destination, e));
   if (e.resourceUrl !== undefined)
     checks.push(["resourceUrl", payload.resourceUrl === e.resourceUrl]);
   if (e.method !== undefined) {

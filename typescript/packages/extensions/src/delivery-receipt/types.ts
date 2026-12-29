@@ -46,9 +46,13 @@ export const ARCHIVAL_ALGORITHM = "ml-dsa-65" as const;
  */
 export type VerificationPath = "session" | "archival";
 
+/** Receipt payload versions defined by the spec (§5.2, §5.2.1). */
+export type ReceiptPayloadVersion = 1 | 2;
+
 /** `PaymentRequired.extensions["delivery-receipt"].info` (§4). */
 export interface DeliveryReceiptDeclarationInfo {
-  version: 1;
+  /** Payload version of the receipts the server will sign. */
+  version: ReceiptPayloadVersion;
   issuer: string;
   /** Stable directory URL; per-epoch archives live at `${keyDirectory}/epoch/<n>` (§7.1). */
   keyDirectory: string;
@@ -81,7 +85,7 @@ export interface StreamDelivery {
 export type DeliveryCommitment = BodyDelivery | StreamDelivery;
 
 /** Receipt payload, version 1 as defined by draft v0.2 (§5.2). Every field is always present. */
-export interface DeliveryReceiptPayload {
+export interface DeliveryReceiptPayloadV1 {
   version: 1;
   issuer: string;
   resourceUrl: string;
@@ -104,6 +108,30 @@ export interface DeliveryReceiptPayload {
   keyDirectoryDigest: string;
   issuedAt: number;
 }
+
+/**
+ * Second transfer of a payment that a settlement backend delivers to the merchant on its own
+ * network (§5.2.1). That it was caused by `transaction` is the issuer's signed word.
+ */
+export interface ReceiptDestination {
+  network: string;
+  asset: string;
+  amount: string;
+  recipient: string;
+  /** Delivery transaction on `network`, or null when the settlement did not report one. */
+  transaction: string | null;
+  /** Block-level log index in `transaction`; null when unresolved or without a transaction. */
+  logIndex: number | null;
+}
+
+/** Receipt payload, version 2 (§5.2.1): version 1 plus `destination`, always present. */
+export interface DeliveryReceiptPayloadV2 extends Omit<DeliveryReceiptPayloadV1, "version"> {
+  version: 2;
+  /** Null when the payment has no second transfer. */
+  destination: ReceiptDestination | null;
+}
+
+export type DeliveryReceiptPayload = DeliveryReceiptPayloadV1 | DeliveryReceiptPayloadV2;
 
 /** One signature over the receipt message (§5.3). */
 export interface ReceiptSignature {

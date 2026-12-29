@@ -15,6 +15,8 @@ import type {
   PaymentRequiredContext,
 } from "@x402/core/types";
 import {
+  addDeliveryReceipt,
+  buildDeclarationInfo,
   DELIVERY_RECEIPT,
   RECEIPT_KEY_USE,
   STREAM_TRAILER_EVENT,
@@ -866,6 +868,106 @@ describe("delivery-receipt: verification paths", () => {
     expect(await verdict(p => Object.assign(p, { version: "1" }))).toEqual([
       "PAYLOAD_FIELD_version",
     ]);
+  });
+
+  describe("payload version 2: destination (§5.2.1)", () => {
+    const TX = `0x${"d2".repeat(32)}`;
+    const terms = {
+      network: "eip155:8453",
+      asset: requirements.asset,
+      amount: "1000000",
+      recipient: requirements.payTo,
+    };
+    const crossNetwork = (extra: Record<string, unknown> = { destinationTxHash: TX }) => {
+      const ctx = settleContext();
+      ctx.requirements = {
+        ...requirements,
+        network: "eip155:42161",
+        payTo: `0x${"de".repeat(20)}`,
+        extra: { assetDeliveryMethod: "near-intents", destination: terms },
+      };
+      ctx.result = { ...settle, network: "eip155:42161", extra };
+      return ctx;
+    };
+    const check = (r: DeliveryReceipt, ctx: SettleResultContext) =>
+      verifyDeliveryReceipt(r, {
+        directory,
+        now: NOW,
+        expected: { settle: ctx.result, requirements: ctx.requirements, responseBody: BODY },
+      });
+
+    it("signs both transfers and resolves each log index on its own network", async () => {
+      const ctx = crossNetwork();
+      const resolveLogIndex = vi.fn(async (l: { network: string }) =>
+        l.network === terms.network ? 7 : 4,
+      );
+      const receipt = await issue(ctx, { payloadVersion: 2, resolveLogIndex });
+      expect(receipt.payload).toMatchObject({
+        version: 2,
+        logIndex: 4,
+        destination: { ...terms, transaction: TX, logIndex: 7 },
+      });
+      expect(resolveLogIndex.mock.calls[1][0]).toEqual({
+        network: terms.network,
+        transaction: TX,
+        asset: terms.asset,
+        payTo: terms.recipient,
+        amount: terms.amount,
+      });
+      expect((await check(receipt, ctx)).valid).toBe(true);
+    });
+
+    it("signs null when the settlement reports no delivery transaction, and does not look it up", async () => {
+      const ctx = crossNetwork({});
+      const resolveLogIndex = vi.fn(async () => 4);
+      const receipt = await issue(ctx, { payloadVersion: 2, resolveLogIndex });
+      expect(receipt.payload).toMatchObject({ destination: { transaction: null, logIndex: null } });
+      expect(resolveLogIndex).toHaveBeenCalledTimes(1);
+      expect((await check(receipt, ctx)).valid).toBe(true);
+    });
+
+    it("signs destination: null for an ordinary payment", async () => {
+      const ctx = settleContext();
+      const receipt = await issue(ctx, { payloadVersion: 2 });
+      expect(receipt.payload).toMatchObject({ version: 2, destination: null });
+      expect((await check(receipt, ctx)).valid).toBe(true);
+    });
+
+    it("still issues version 1 by default, without the member", async () => {
+      const receipt = await issue(crossNetwork());
+      expect(receipt.payload.version).toBe(1);
+      expect(receipt.payload).not.toHaveProperty("destination");
+    });
+
+    it("does not sign incomplete terms, and a client rejects them", async () => {
+      const ctx = crossNetwork();
+      const receipt = await issue(ctx, { payloadVersion: 2 });
+      ctx.requirements.extra = { assetDeliveryMethod: "near-intents" };
+      await expect(issue(ctx, { payloadVersion: 2 })).rejects.toThrow("incomplete");
+      expect((await check(receipt, ctx)).levels.settlement).toBe(false);
+    });
+
+    it("issues after the handler when the payment was settled before it (upfront)", async () => {
+      const ctx: Omit<SettleResultContext, "phase"> = crossNetwork();
+      const cfg = config({ payloadVersion: 2 });
+      const before = { ...ctx, phase: "before-handler" } as SettleResultContext;
+      expect(
+        await createDeliveryReceiptExtension(cfg).enrichSettlementResponse!({}, before),
+      ).toBeUndefined();
+      const result = await addDeliveryReceipt(cfg, ctx);
+      const info = extractDeliveryReceipt(result) as { receipt: DeliveryReceipt };
+      expect((await check(info.receipt, crossNetwork())).valid).toBe(true);
+      const noBody = { ...ctx, transportContext: { request: transport().request } };
+      expect(await addDeliveryReceipt(cfg, noBody)).toBe(ctx.result);
+    });
+
+    it("declares the version it signs and refuses an unknown one", () => {
+      expect(buildDeclarationInfo(config({ payloadVersion: 2 })).version).toBe(2);
+      expect(buildDeclarationInfo(config()).version).toBe(1);
+      expect(() => buildDeclarationInfo(config({ payloadVersion: 3 as never }))).toThrow(
+        "payloadVersion",
+      );
+    });
   });
 
   it("rejects receipts signed by an untrusted key", async () => {

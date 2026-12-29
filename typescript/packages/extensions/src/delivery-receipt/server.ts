@@ -26,6 +26,7 @@ import {
   sha256Hex,
   toBase64,
 } from "./encoding";
+import { acceptedDestination } from "./destination";
 import { StreamDigest, formatSseEvent, formatSseTrailer } from "./stream";
 import {
   ARCHIVAL_ALGORITHM,
@@ -38,9 +39,12 @@ import {
   type DeliveryReceipt,
   type DeliveryReceiptDeclarationInfo,
   type DeliveryReceiptPayload,
+  type DeliveryReceiptPayloadV1,
   type DeliveryReceiptReference,
   type DeliveryReceiptSettleInfo,
   type KeyDirectory,
+  type ReceiptDestination,
+  type ReceiptPayloadVersion,
   type ReceiptSigner,
   type StreamTrailer,
 } from "./types";
@@ -50,7 +54,7 @@ export const DECLARATION_SCHEMA = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   type: "object",
   properties: {
-    version: { type: "integer", const: 1 },
+    version: { type: "integer", enum: [1, 2] },
     issuer: { type: "string" },
     keyDirectory: { type: "string", format: "uri" },
     algorithms: {
@@ -180,6 +184,8 @@ export interface DeliveryReceiptServerConfig {
   /**
    * Resolves the block-level log index of the transfer that paid `payTo` (e.g. by reading the
    * transaction receipt). Returning null or throwing leaves `logIndex: null` in the receipt.
+   * For a version 2 receipt with a `destination.transaction` it is called a second time, with the
+   * network, asset, amount and recipient of that transfer.
    */
   resolveLogIndex?: (locator: SettlementLocator) => Promise<number | null>;
   /**
@@ -190,6 +196,12 @@ export interface DeliveryReceiptServerConfig {
   receiptTransport?: "reference" | "inline";
   /** Persists and serves receipts delivered by reference. Required for `reference`. */
   receiptStore?: ReceiptStore;
+  /**
+   * Payload version to sign (§5.2, §5.2.1). Default 1. Version 2 adds `destination`, the second
+   * transfer of a payment delivered to the merchant on another network; a verifier that only knows
+   * version 1 rejects it, so choose it once your clients' verifiers accept it.
+   */
+  payloadVersion?: ReceiptPayloadVersion;
   /** Routes declared with this extension are streamed (§5.6). Default `body`. */
   deliveryMode?: "body" | "stream";
   /** Clock override (unix seconds), for tests. */
@@ -229,8 +241,12 @@ export function buildDeclarationInfo(
   if (new URL(keyDirectory).origin !== issuer) {
     throw new Error("delivery-receipt: keyDirectory must be same-origin with issuer");
   }
+  const version = config.payloadVersion ?? 1;
+  if (version !== 1 && version !== 2) {
+    throw new Error("delivery-receipt: payloadVersion must be 1 or 2");
+  }
   return {
-    version: 1,
+    version,
     issuer,
     keyDirectory,
     algorithms: config.signers.map(s => s.alg),
@@ -342,7 +358,8 @@ export interface ReceiptFacts {
   issuer: string;
   resourceUrl: string;
   method: string;
-  requirements: Pick<PaymentRequirements, "scheme" | "asset" | "payTo" | "amount">;
+  requirements: Pick<PaymentRequirements, "scheme" | "asset" | "payTo" | "amount"> &
+    Partial<Pick<PaymentRequirements, "extra">>;
   settle: SettleResponse;
   paymentPayload?: Pick<PaymentPayload, "extensions">;
   responseStatus: number | null;
@@ -351,6 +368,8 @@ export interface ReceiptFacts {
   directory: Pick<KeyDirectory, "epoch" | "root">;
   issuedAt: number;
   logIndex?: number | null;
+  /** Payload version to build. Default 1. */
+  payloadVersion?: ReceiptPayloadVersion;
 }
 
 /**
@@ -362,7 +381,7 @@ export interface ReceiptFacts {
 export function createReceiptPayload(f: ReceiptFacts): DeliveryReceiptPayload | null {
   const { settle } = f;
   if (!settle.success || !settle.transaction || !settle.payer || !settle.network) return null;
-  return {
+  const v1: DeliveryReceiptPayloadV1 = {
     version: 1,
     issuer: f.issuer,
     resourceUrl: f.resourceUrl,
@@ -383,6 +402,33 @@ export function createReceiptPayload(f: ReceiptFacts): DeliveryReceiptPayload | 
     keyDirectoryDigest: f.directory.root,
     issuedAt: f.issuedAt,
   };
+  if ((f.payloadVersion ?? 1) === 1) return v1;
+  return { ...v1, version: 2, destination: receiptDestination(f) };
+}
+
+/**
+ * Builds the `destination` of a version 2 payload (§5.2.1) from the accepted terms and the
+ * delivery transaction the settlement reported.
+ *
+ * @param f - Receipt facts
+ * @returns The destination, or null when the payment has no second transfer
+ */
+function receiptDestination(f: ReceiptFacts): ReceiptDestination | null {
+  const terms = acceptedDestination(f.requirements);
+  if (!terms) return null;
+  const { network, asset, amount, recipient } = terms;
+  if (![network, asset, amount, recipient].every(v => typeof v === "string" && v.length > 0)) {
+    throw new Error("delivery-receipt: extra.destination of the accepted terms is incomplete");
+  }
+  const tx = f.settle.extra?.destinationTxHash;
+  return {
+    network: network as string,
+    asset: asset as string,
+    amount: amount as string,
+    recipient: recipient as string,
+    transaction: typeof tx === "string" && tx.length > 0 ? tx : null,
+    logIndex: null,
+  };
 }
 
 /**
@@ -393,6 +439,7 @@ export function createReceiptPayload(f: ReceiptFacts): DeliveryReceiptPayload | 
  * @param issuer - Issuer origin
  * @param issuedAt - Issuance time (unix seconds)
  * @param directory - Directory epoch in force
+ * @param payloadVersion - Payload version to build
  * @returns Payload without logIndex resolution, or null
  */
 export async function buildReceiptPayload(
@@ -400,6 +447,7 @@ export async function buildReceiptPayload(
   issuer: string,
   issuedAt: number,
   directory: Pick<KeyDirectory, "epoch" | "root">,
+  payloadVersion: ReceiptPayloadVersion = 1,
 ): Promise<DeliveryReceiptPayload | null> {
   if (context.phase !== "after-handler") return null; // body not observable (§5.4)
   const transport = context.transportContext as HTTPTransportContext | undefined;
@@ -420,6 +468,7 @@ export async function buildReceiptPayload(
     delivery: { mode: "body", sha256: await sha256Hex(new Uint8Array(body)) },
     directory,
     issuedAt,
+    payloadVersion,
   });
 }
 
@@ -444,7 +493,27 @@ export async function signDeliveryReceipt(
 }
 
 /**
- * Shared issuance path: resolves the log index, checks the signers against the directory, signs,
+ * Resolves one log index with the configured resolver.
+ *
+ * @param config - Server configuration
+ * @param locator - Transfer to look for
+ * @returns The index, or null when there is no resolver, it found nothing or it failed
+ */
+async function logIndexOf(
+  config: DeliveryReceiptServerConfig,
+  locator: SettlementLocator,
+): Promise<number | null> {
+  if (!config.resolveLogIndex) return null;
+  try {
+    const idx = await config.resolveLogIndex(locator);
+    return Number.isSafeInteger(idx) && (idx as number) >= 0 ? idx : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Shared issuance path: resolves the log indexes, checks the signers against the directory, signs,
  * and, by default, stores the receipt and returns its reference (§5.5).
  *
  * @param config - Server configuration
@@ -465,19 +534,22 @@ async function issue(
       throw new Error(`delivery-receipt: signer ${s.kid} (${s.alg}) is not in directory epoch`);
     }
   }
-  if (config.resolveLogIndex) {
-    try {
-      const idx = await config.resolveLogIndex({
-        network: payload.network,
-        transaction: payload.transaction,
-        asset: payload.asset,
-        payTo: payload.payTo,
-        amount: payload.amount,
-      });
-      payload.logIndex = Number.isSafeInteger(idx) && (idx as number) >= 0 ? idx : null;
-    } catch {
-      payload.logIndex = null;
-    }
+  payload.logIndex = await logIndexOf(config, {
+    network: payload.network,
+    transaction: payload.transaction,
+    asset: payload.asset,
+    payTo: payload.payTo,
+    amount: payload.amount,
+  });
+  if (payload.version === 2 && payload.destination?.transaction) {
+    const { network, transaction, asset, recipient, amount } = payload.destination;
+    payload.destination.logIndex = await logIndexOf(config, {
+      network,
+      transaction,
+      asset,
+      payTo: recipient,
+      amount,
+    });
   }
   const { receipt, receiptId } = await signDeliveryReceipt(payload, config.signers);
   if (receiptTransportOf(config) === "inline") return { receipt, reference: null };
@@ -515,12 +587,44 @@ export function createDeliveryReceiptExtension(
     ): Promise<unknown> => {
       if (info.deliveryMode === "stream") return undefined; // receipt goes in the terminal event
       const directory = await currentDirectory(config.directory);
-      const payload = await buildReceiptPayload(context, info.issuer, now(), directory);
+      const payload = await buildReceiptPayload(
+        context,
+        info.issuer,
+        now(),
+        directory,
+        info.version,
+      );
       if (!payload) return undefined;
       const { receipt, reference } = await issue(config, info.issuer, payload, directory);
       // Never in the response body: the body stays byte-identical to what delivery.sha256 covers.
       return settleMember(reference ?? { receipt });
     },
+  };
+}
+
+/**
+ * Issues the receipt of a payment that was settled before the handler ran (`upfront`), once the
+ * whole response body is known (§5.4). The extension hook cannot do it: it runs at settlement,
+ * when there is no body yet. Buffer the body, call this, and send the returned settlement as
+ * `PAYMENT-RESPONSE`. If it rejects, the payment is already settled: send the response without a
+ * receipt.
+ *
+ * @param config - Server configuration
+ * @param context - Settle context of the completed settlement, with `responseBody` in the transport
+ * @returns The settlement with the receipt member; unchanged when no receipt can be issued
+ */
+export async function addDeliveryReceipt(
+  config: DeliveryReceiptServerConfig,
+  context: Omit<SettleResultContext, "phase">,
+): Promise<SettleResponse> {
+  const member = await createDeliveryReceiptExtension(config).enrichSettlementResponse!(
+    context.declaredExtensions?.[DELIVERY_RECEIPT],
+    { ...context, phase: "after-handler" },
+  );
+  if (!member) return context.result;
+  return {
+    ...context.result,
+    extensions: { ...context.result.extensions, [DELIVERY_RECEIPT]: member },
   };
 }
 
@@ -537,7 +641,8 @@ export function declareDeliveryReceiptExtension(): Record<string, Record<string,
 export interface SseReceiptContext {
   resourceUrl: string;
   method: string;
-  requirements: Pick<PaymentRequirements, "scheme" | "asset" | "payTo" | "amount">;
+  requirements: Pick<PaymentRequirements, "scheme" | "asset" | "payTo" | "amount"> &
+    Partial<Pick<PaymentRequirements, "extra">>;
   settle: SettleResponse;
   paymentPayload?: Pick<PaymentPayload, "extensions">;
   responseStatus?: number | null;
@@ -599,6 +704,7 @@ export function createSseReceiptWriter(
         delivery: { mode: "stream", framing: "sse", frameCount, digest: final },
         directory,
         issuedAt: now(),
+        payloadVersion: info.version,
       });
       if (!payload) throw new Error("delivery-receipt: settlement did not succeed");
       const { receipt, reference } = await issue(config, info.issuer, payload, directory);

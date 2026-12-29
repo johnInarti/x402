@@ -52,6 +52,7 @@ export {
 export {
   DECLARATION_SCHEMA,
   SETTLE_INFO_SCHEMA,
+  addDeliveryReceipt,
   buildDeclarationInfo,
   buildReceiptPayload,
   createReceiptPayload,

@@ -17,9 +17,13 @@ import {
   type ReceiptVerificationResult,
 } from "../src/delivery-receipt";
 
-const VECTORS = fileURLToPath(
-  new URL("../../../../specs/extensions/delivery-receipt.vectors.json", import.meta.url),
-);
+const vectorsFile = (name: string) =>
+  JSON.parse(
+    readFileSync(
+      fileURLToPath(new URL(`../../../../specs/extensions/${name}`, import.meta.url)),
+      "utf8",
+    ),
+  );
 
 const LEVELS = ["integrity", "authentic", "trusted", "settlement", "delivery"] as const;
 type Level = (typeof LEVELS)[number];
@@ -56,15 +60,17 @@ interface RunInputs {
   responseStatus?: number;
 }
 
-const file = JSON.parse(readFileSync(VECTORS, "utf8"));
+const v1File = vectorsFile("delivery-receipt.vectors.json");
+const v2File = vectorsFile("delivery-receipt.v2.vectors.json");
 
 /**
- * Resolves an RFC 6901 JSON Pointer against the vectors file.
+ * Resolves an RFC 6901 JSON Pointer against a vectors file.
  *
+ * @param file - Vectors file
  * @param ptr - Pointer
  * @returns The value it names
  */
-function pointer(ptr: string): unknown {
+function pointer(file: unknown, ptr: string): unknown {
   let cur: unknown = file;
   for (const raw of ptr.split("/").slice(1)) {
     const key = raw.replace(/~1/g, "/").replace(/~0/g, "~");
@@ -79,13 +85,14 @@ function pointer(ptr: string): unknown {
 /**
  * Replaces a `{ "$ref": ... }` value by what it points to; any other value is literal.
  *
+ * @param file - Vectors file
  * @param v - Input value
  * @returns The resolved value
  */
-function deref(v: unknown): unknown {
+function deref(file: unknown, v: unknown): unknown {
   if (v && typeof v === "object" && !Array.isArray(v)) {
     const keys = Object.keys(v);
-    if (keys.length === 1 && keys[0] === "$ref") return pointer((v as { $ref: string }).$ref);
+    if (keys.length === 1 && keys[0] === "$ref") return pointer(file, (v as { $ref: string }).$ref);
   }
   return v;
 }
@@ -96,12 +103,13 @@ const asLevel = (x: boolean | null | undefined): LevelResult =>
 /**
  * Gives the run's inputs to the verifier, by role, exactly as A.7 describes them.
  *
+ * @param file - Vectors file the run belongs to
  * @param run - One entry of `expectedVerdicts`
  * @returns The verifier's result
  */
-async function verify(run: Run): Promise<ReceiptVerificationResult> {
+async function verify(file: unknown, run: Run): Promise<ReceiptVerificationResult> {
   const inp = Object.fromEntries(
-    Object.entries(run.inputs).map(([k, v]) => [k, deref(v)]),
+    Object.entries(run.inputs).map(([k, v]) => [k, deref(file, v)]),
   ) as RunInputs;
   const expected: Record<string, unknown> = {
     settle: inp.settle,
@@ -139,9 +147,13 @@ async function verify(run: Run): Promise<ReceiptVerificationResult> {
   return verifyDeliveryReceipt(inp.receipt, options);
 }
 
-const runs: Run[] = file.expectedVerdicts;
+describe.each([
+  ["A.7", v1File],
+  ["A.8, payload version 2", v2File],
+])("delivery-receipt: expectedVerdicts (Appendix %s)", (_name, file) => {
+  const runs: Run[] = file.expectedVerdicts;
+  const specCodes = new Set([...SPEC_CODES, ...(file.definedCodes ?? [])]);
 
-describe("delivery-receipt: expectedVerdicts (Appendix A.7)", () => {
   it("lists every level up to and including the first that did not pass, and no later one", () => {
     for (const run of runs) {
       const listed = LEVELS.filter(l => l in run.levels);
@@ -153,17 +165,8 @@ describe("delivery-receipt: expectedVerdicts (Appendix A.7)", () => {
     }
   });
 
-  it("session path over a broken ml-dsa-65 entry: valid, and ml-dsa-65 reported as not checked (§6.1)", async () => {
-    const run = runs.find(r => r.id === "splitVerdict/session");
-    expect(run).toBeDefined();
-    const res = await verify(run!);
-    expect(res.valid).toBe(true);
-    expect(res.longTermEvidence).toBe(false);
-    expect(res.unverifiedAlgorithms).toContain("ml-dsa-65");
-  });
-
   it.each(runs.map(r => [r.id, r] as const))("%s", async (_id, run) => {
-    const res = await verify(run);
+    const res = await verify(file, run);
     expect(res.path).toBe(run.path);
     expect(res.valid).toBe(run.valid);
     expect(res.longTermEvidence).toBe(run.longTermEvidence);
@@ -172,11 +175,22 @@ describe("delivery-receipt: expectedVerdicts (Appendix A.7)", () => {
     }
     if (run.reason) {
       expect(res.reasons.map(r => r.level)).toContain(run.reason.level);
-      if (SPEC_CODES.has(run.reason.code)) {
+      if (specCodes.has(run.reason.code)) {
         expect(res.reasons).toContainEqual(
           expect.objectContaining({ level: run.reason.level, code: run.reason.code }),
         );
       }
     }
+  });
+});
+
+describe("delivery-receipt: unchecked algorithms (§6.1)", () => {
+  it("session path over a broken ml-dsa-65 entry: valid, and ml-dsa-65 reported as not checked", async () => {
+    const run = (v1File.expectedVerdicts as Run[]).find(r => r.id === "splitVerdict/session");
+    expect(run).toBeDefined();
+    const res = await verify(v1File, run!);
+    expect(res.valid).toBe(true);
+    expect(res.longTermEvidence).toBe(false);
+    expect(res.unverifiedAlgorithms).toContain("ml-dsa-65");
   });
 });

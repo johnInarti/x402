@@ -846,6 +846,28 @@ describe("delivery-receipt: verification paths", () => {
     ]);
   });
 
+  it("checks the payload version before counting its members", async () => {
+    const verdict = async (edit: (p: Record<string, unknown>) => void) => {
+      const r = clone(await issue());
+      edit(r.payload as unknown as Record<string, unknown>);
+      const v = await verifyDeliveryReceipt(r, { directory, now: NOW });
+      expect(v.levels.integrity).toBe(false);
+      return codes(v);
+    };
+    // A later version carries members this verifier does not know: say so, not "malformed".
+    expect(await verdict(p => Object.assign(p, { version: 9, later: null }))).toEqual([
+      "PAYLOAD_VERSION",
+    ]);
+    expect(await verdict(p => Object.assign(p, { version: 9 }))).toEqual(["PAYLOAD_VERSION"]);
+    // The member count still guards the version the verifier does know.
+    expect(await verdict(p => Object.assign(p, { later: null }))).toEqual(["PAYLOAD_FIELDS"]);
+    expect(await verdict(p => delete p.paymentId)).toEqual(["PAYLOAD_FIELDS"]);
+    expect(await verdict(p => delete p.version)).toEqual(["PAYLOAD_FIELD_version"]);
+    expect(await verdict(p => Object.assign(p, { version: "1" }))).toEqual([
+      "PAYLOAD_FIELD_version",
+    ]);
+  });
+
   it("rejects receipts signed by an untrusted key", async () => {
     const rogueEd = await generateReceiptKeyPair("ed25519", seed(7));
     const roguePq = await generateReceiptKeyPair("ml-dsa-65", seed(7));

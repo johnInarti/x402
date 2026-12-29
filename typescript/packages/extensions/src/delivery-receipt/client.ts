@@ -274,11 +274,14 @@ function deliveryOk(d: Record<string, unknown>): boolean {
 function payloadError(p: unknown): string | null {
   if (!p || typeof p !== "object" || Array.isArray(p)) return "PAYLOAD_INVALID";
   const obj = p as Record<string, unknown>;
+  // The version decides which members are expected, so it is checked before counting them: a later
+  // version with one more member must be reported as an unknown version, not as a malformed v1.
+  if (!hasType(obj.version, "int")) return "PAYLOAD_FIELD_version";
+  if (obj.version !== 1) return "PAYLOAD_VERSION";
   if (Object.keys(obj).length !== Object.keys(PAYLOAD_FIELDS).length) return "PAYLOAD_FIELDS";
   for (const [k, t] of Object.entries(PAYLOAD_FIELDS)) {
     if (!hasType(obj[k], t)) return `PAYLOAD_FIELD_${k}`;
   }
-  if (obj.version !== 1) return "PAYLOAD_VERSION";
   if (!deliveryOk(obj.delivery as Record<string, unknown>)) return "PAYLOAD_FIELD_delivery";
   if ((obj.transaction as string).length === 0) return "PAYLOAD_FIELD_transaction";
   try {

@@ -623,6 +623,7 @@ export async function verifyDeliveryReceipt(
   let trustBasis: ReceiptVerificationResult["trustBasis"] = "none";
   let directoryEpoch: number | null = null;
   let latestDirectoryEpoch: number | null = null;
+  let version: number | null = null;
   const done = (): ReceiptVerificationResult => {
     // A verifier exception never yields a passing verdict, whatever was evaluated before it.
     const errored = reasons.some(x => x.code === "VERIFIER_ERROR");
@@ -633,6 +634,10 @@ export async function verifyDeliveryReceipt(
       levels.trusted === true &&
       (levels.settlement === true || (options.offline === true && levels.settlement === null)) &&
       (levels.delivery === true || (options.offline === true && levels.delivery === null));
+    // Only for terms that match the receipt: other terms say nothing about this payment.
+    const accepted = options.expected?.requirements;
+    const depositOnly =
+      version === 1 && levels.settlement === true && !!accepted && !!acceptedDestination(accepted);
     return {
       valid,
       path,
@@ -648,6 +653,7 @@ export async function verifyDeliveryReceipt(
       levels,
       receiptId,
       trustBasis,
+      notes: depositOnly ? ["DEPOSIT_ONLY"] : [],
       directoryEpoch,
       latestDirectoryEpoch,
       reasons,
@@ -669,6 +675,7 @@ export async function verifyDeliveryReceipt(
     const payload = r.payload as DeliveryReceiptPayload;
     receiptId = await computeReceiptId(payload);
     levels.integrity = true;
+    version = payload.version;
     directoryEpoch = payload.keyDirectoryEpoch;
 
     // ── directory chain (§7.5) ──
@@ -892,6 +899,7 @@ function failedResult(
     levels: { integrity: false, authentic: null, trusted: null, settlement: null, delivery: null },
     receiptId: null,
     trustBasis: "none",
+    notes: [],
     directoryEpoch: null,
     latestDirectoryEpoch: null,
     reasons: [{ level: "integrity", code, ...(detail ? { detail } : {}) }],

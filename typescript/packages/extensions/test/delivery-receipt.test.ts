@@ -939,6 +939,30 @@ describe("delivery-receipt: verification paths", () => {
       expect(receipt.payload).not.toHaveProperty("destination");
     });
 
+    it("reports that a version 1 receipt describes only the deposit, without changing the verdict", async () => {
+      const ctx = crossNetwork();
+      const v1 = await issue(ctx);
+      expect(await check(v1, ctx)).toMatchObject({ valid: true, notes: ["DEPOSIT_ONLY"] });
+      // The terms alone are enough to know it.
+      const termsOnly = await verifyDeliveryReceipt(v1, {
+        directory,
+        now: NOW,
+        offline: true,
+        expected: { requirements: ctx.requirements },
+      });
+      expect(termsOnly).toMatchObject({ valid: true, notes: ["DEPOSIT_ONLY"] });
+      // Not without the terms, not for terms of another payment, not for version 2 or one transfer.
+      const alone = await verifyDeliveryReceipt(v1, { directory, now: NOW, offline: true });
+      expect(alone).toMatchObject({ valid: true, notes: [] });
+      const other = crossNetwork();
+      other.requirements.amount = "1";
+      expect(await check(v1, other)).toMatchObject({ valid: false, notes: [] });
+      const v2 = await issue(ctx, { payloadVersion: 2 });
+      expect(await check(v2, ctx)).toMatchObject({ valid: true, notes: [] });
+      const plain = settleContext();
+      expect(await check(await issue(plain), plain)).toMatchObject({ valid: true, notes: [] });
+    });
+
     it("does not sign incomplete terms, and a client rejects them", async () => {
       const ctx = crossNetwork();
       const receipt = await issue(ctx, { payloadVersion: 2 });

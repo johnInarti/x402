@@ -250,6 +250,10 @@ key directory do not change, and version 1 receipts keep their bytes and their `
 such a payment remains valid; it only describes the deposit. A server that issues version 2 declares `"version": 2`
 (§4); a verifier that implements only version 1 rejects its receipts.
 
+A server that implements version 2 SHOULD use it for these payments. When the verifier holds the accepted requirements
+and they use a delivery method from this table, it SHOULD report that a version 1 receipt describes only the deposit.
+This does not change the verdict.
+
 ### 5.3 Wire object and signed message
 
 ```json

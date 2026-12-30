@@ -255,6 +255,11 @@ export interface ReceiptVerificationResult {
   receiptId: string | null;
   /** How the directory's governance key was trusted. */
   trustBasis: "pinned" | "tls" | "none";
+  /**
+   * What a passing receipt does not cover. Never changes the verdict. `DEPOSIT_ONLY`: a version 1
+   * receipt for a payment with a second transfer describes only the deposit (§5.2.1).
+   */
+  notes: "DEPOSIT_ONLY"[];
   /** Directory epoch the receipt was issued under, and the latest epoch it was chained to. */
   directoryEpoch: number | null;
   latestDirectoryEpoch: number | null;

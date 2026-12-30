@@ -62,6 +62,12 @@ interface RunInputs {
 
 const v1File = vectorsFile("delivery-receipt.vectors.json");
 const v2File = vectorsFile("delivery-receipt.v2.vectors.json");
+/** Contributed by Frijolito (@slyaidevelop) as an overlay on the v1 file. */
+const v2FrijolitoFile = {
+  ...v1File,
+  ...vectorsFile("delivery-receipt.v2.frijolito.vectors.json"),
+  definedCodes: v2File.definedCodes,
+};
 
 /**
  * Resolves an RFC 6901 JSON Pointer against a vectors file.
@@ -150,6 +156,7 @@ async function verify(file: unknown, run: Run): Promise<ReceiptVerificationResul
 describe.each([
   ["A.7", v1File],
   ["A.8, payload version 2", v2File],
+  ["A.8, payload version 2, Frijolito", v2FrijolitoFile],
 ])("delivery-receipt: expectedVerdicts (Appendix %s)", (_name, file) => {
   const runs: Run[] = file.expectedVerdicts;
   const specCodes = new Set([...SPEC_CODES, ...(file.definedCodes ?? [])]);

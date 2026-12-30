@@ -1,0 +1,1671 @@
+{
+  "about": "Proposed vectors for payload version 2 of the x402 delivery-receipt draft. Overlay: add version2 as a top-level member of delivery-receipt.vectors.json and append expectedVerdicts. Every key, transaction and receipt here is made up for testing.",
+  "overlayOn": {
+    "file": "specs/extensions/delivery-receipt.vectors.json",
+    "sha256": "33bddb0b2ee50b990249961a899f271b27332fe1efadf0a3a7025f97f8a7710e"
+  },
+  "version2": {
+    "requirements": {
+      "scheme": "exact",
+      "network": "eip155:42161",
+      "amount": "1005000",
+      "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+      "payTo": "0x76b4c56085ED136a8744D52bE956396624a730E8",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+        "assetTransferMethod": "transaction-proof",
+        "assetDeliveryMethod": "near-intents",
+        "destination": {
+          "network": "eip155:8453",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "amount": "1000000",
+          "recipient": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C"
+        }
+      }
+    },
+    "settle": {
+      "success": true,
+      "network": "eip155:42161",
+      "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000b1",
+      "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+      "amount": "1005000",
+      "extra": {
+        "destinationNetwork": "eip155:8453",
+        "destinationTxHash": "0x5c6e0000000000000000000000000000000000000000000000000000000000d1",
+        "destinationAmount": "1000000"
+      }
+    },
+    "settleHashNotReported": {
+      "success": true,
+      "network": "eip155:42161",
+      "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000b1",
+      "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+      "amount": "1005000",
+      "extra": {
+        "destinationNetwork": "eip155:8453",
+        "destinationAmount": "1000000"
+      }
+    },
+    "fixtures": {
+      "oneTransfer": {
+        "receipt": {
+          "payload": {
+            "version": 2,
+            "issuer": "https://api.example.com",
+            "resourceUrl": "https://api.example.com/premium-data",
+            "method": "GET",
+            "scheme": "exact",
+            "network": "eip155:8453",
+            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+            "payTo": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+            "amount": "10000",
+            "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+            "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000a1",
+            "logIndex": 312,
+            "paymentId": null,
+            "responseStatus": null,
+            "responseContentType": "application/json",
+            "delivery": {
+              "mode": "body",
+              "sha256": "98cbaf8d7df338a7b9f0331693bd866d76be025663328afdaf6b9fee2a0a5813"
+            },
+            "keyDirectoryEpoch": 1,
+            "keyDirectoryDigest": "40b0560cd3637678eef1ff13743dfbac97ed6f153dcabebc536e3bc5e1e9e4a6",
+            "issuedAt": 1790473960,
+            "destination": null
+          },
+          "signatures": [
+            {
+              "alg": "ed25519",
+              "kid": "153053ad13ee065b",
+              "signature": "BT0pfMjvcJOsWhgwsRD47KWHX/+5gNBTF3j50oUupnVvyFa5pmJt1Sn8HvuT45kpbqZEJkntPMHxEOysrlOMAA=="
+            },
+            {
+              "alg": "ml-dsa-65",
+              "kid": "c47ca781ddf6ace8",
+              "signature": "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"
+            }
+          ]
+        }
+      },
+      "twoTransfers": {
+        "receipt": {
+          "payload": {
+            "version": 2,
+            "issuer": "https://api.example.com",
+            "resourceUrl": "https://api.example.com/premium-data",
+            "method": "GET",
+            "scheme": "exact",
+            "network": "eip155:42161",
+            "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+            "payTo": "0x76b4c56085ED136a8744D52bE956396624a730E8",
+            "amount": "1005000",
+            "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+            "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000b1",
+            "logIndex": 41,
+            "paymentId": null,
+            "responseStatus": null,
+            "responseContentType": "application/json",
+            "delivery": {
+              "mode": "body",
+              "sha256": "98cbaf8d7df338a7b9f0331693bd866d76be025663328afdaf6b9fee2a0a5813"
+            },
+            "keyDirectoryEpoch": 1,
+            "keyDirectoryDigest": "40b0560cd3637678eef1ff13743dfbac97ed6f153dcabebc536e3bc5e1e9e4a6",
+            "issuedAt": 1790473960,
+            "destination": {
+              "network": "eip155:8453",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "amount": "1000000",
+              "recipient": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+              "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000d1",
+              "logIndex": 7
+            }
+          },
+          "signatures": [
+            {
+              "alg": "ed25519",
+              "kid": "153053ad13ee065b",
+              "signature": "kj4G3eWYw5oL44D28gEK4c8VHC5vlvUDvpmzHYaOjKhSmx23hTVLV9o1FOKhgcBpGSr69EBrODVt2aTmwIwvCw=="
+            },
+            {
+              "alg": "ml-dsa-65",
+              "kid": "c47ca781ddf6ace8",
+              "signature": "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"
+            }
+          ]
+        }
+      },
+      "twoTransfersHashNotReported": {
+        "receipt": {
+          "payload": {
+            "version": 2,
+            "issuer": "https://api.example.com",
+            "resourceUrl": "https://api.example.com/premium-data",
+            "method": "GET",
+            "scheme": "exact",
+            "network": "eip155:42161",
+            "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+            "payTo": "0x76b4c56085ED136a8744D52bE956396624a730E8",
+            "amount": "1005000",
+            "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+            "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000b1",
+            "logIndex": 41,
+            "paymentId": null,
+            "responseStatus": null,
+            "responseContentType": "application/json",
+            "delivery": {
+              "mode": "body",
+              "sha256": "98cbaf8d7df338a7b9f0331693bd866d76be025663328afdaf6b9fee2a0a5813"
+            },
+            "keyDirectoryEpoch": 1,
+            "keyDirectoryDigest": "40b0560cd3637678eef1ff13743dfbac97ed6f153dcabebc536e3bc5e1e9e4a6",
+            "issuedAt": 1790473960,
+            "destination": {
+              "network": "eip155:8453",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "amount": "1000000",
+              "recipient": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+              "transaction": null,
+              "logIndex": null
+            }
+          },
+          "signatures": [
+            {
+              "alg": "ed25519",
+              "kid": "153053ad13ee065b",
+              "signature": "ycHWAkc/ZxZaJU5FOTdLbAG5WUG8O6ZWaYW3kUslPsINjl7q8VcpWubhYi2/J/smjPc+SEzLJOGMNnJxBns5CA=="
+            },
+            {
+              "alg": "ml-dsa-65",
+              "kid": "c47ca781ddf6ace8",
+              "signature": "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"
+            }
+          ]
+        }
+      },
+      "recipientChanged": {
+        "receipt": {
+          "payload": {
+            "version": 2,
+            "issuer": "https://api.example.com",
+            "resourceUrl": "https://api.example.com/premium-data",
+            "method": "GET",
+            "scheme": "exact",
+            "network": "eip155:42161",
+            "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+            "payTo": "0x76b4c56085ED136a8744D52bE956396624a730E8",
+            "amount": "1005000",
+            "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+            "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000b1",
+            "logIndex": 41,
+            "paymentId": null,
+            "responseStatus": null,
+            "responseContentType": "application/json",
+            "delivery": {
+              "mode": "body",
+              "sha256": "98cbaf8d7df338a7b9f0331693bd866d76be025663328afdaf6b9fee2a0a5813"
+            },
+            "keyDirectoryEpoch": 1,
+            "keyDirectoryDigest": "40b0560cd3637678eef1ff13743dfbac97ed6f153dcabebc536e3bc5e1e9e4a6",
+            "issuedAt": 1790473960,
+            "destination": {
+              "network": "eip155:8453",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "amount": "1000000",
+              "recipient": "0x1111111111111111111111111111111111111111",
+              "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000d1",
+              "logIndex": 7
+            }
+          },
+          "signatures": [
+            {
+              "alg": "ed25519",
+              "kid": "153053ad13ee065b",
+              "signature": "kj4G3eWYw5oL44D28gEK4c8VHC5vlvUDvpmzHYaOjKhSmx23hTVLV9o1FOKhgcBpGSr69EBrODVt2aTmwIwvCw=="
+            },
+            {
+              "alg": "ml-dsa-65",
+              "kid": "c47ca781ddf6ace8",
+              "signature": "zTcu4o/sbnrJYUByS3Efx3PhWiZFCOvWvpKQ9kue9c/hFzNGNTWW7uPBAT0E5HYylv74dLIA5WsVlOtaDzBPswDWN3Hmc0u92FmnrohRxyHCJUfWUVk021tCjauOHGfYtrbhdk8eFssnfDAA2vii/cjc8PT/4fpNKpddcbGKwpqvf12nNkUjMDcFBWI7b961BFVPjc5jSz5mmI4voChqf7izbClkr8aoYAMEoUnwads68kbjcsNb8hiAvFUwnISV7PR9r4GDmXuEQGeTJp7LaGmQ/lpTm9BPDwssPzxnTspso+s5vFCRIgxvmOwpJIlcTFZknIT7MJPP5OYydGYjYM+DcZ/l4s6jXAagitGcIXfZWOsR7Ts9eGGiA/mlYu9HhBk8wuFQbdjcEJor/dXFT7NOxzogeoyApGCT9bE8Goz0We8Rz31nrexwShGKDXwiTkQd79lG1hJK5CuJco6GU5Y9YrYEhbX9ZLreVUxaBQxmk/f+1cpVZXuq9lzJE8FLCnzFmUOsM0B12x72LfuWPMyLSMbr3btx3s235EeT+BsRvtyQf5lHkO6x8lUguTMPeZZa2HK4KmY6Z7iaqpBliGx8hltwk+zZENujX1JO81kuxXpARD21/EXdWQOgFYKRKUmGL3GE7MvGTdM/ZzBfHsScZAS90zeuj/hJs6ISgNN6RPqGqHzacbWBzi26rifEVciDN4MsBsMVzWipYbfBHOF8MuP1rlyqzUeEC5jTfhYNx/TvvO9/0R7nHtQscV0orkiBfD8JezdN6Q6GJlSuH6yChlbDDBUNGjJPJ2NgxazESpM8L5OV8gzfckHG6jamAZlJu1qg5TNG7zGNg3tLq/K5+0LCF3Ye1VGusOjCggiu2L/u9F3eMxbgakvUZ6V2N7hWePHjSBM5oZVeUvAXwiGOc/MxLhNw7GqM9vT2RX1zf4ULqofV25yl160+TdzJuP4Ax54BctsouINnIw4WWVQl+C6qf7nZMOvkPReB1UwsaDZqzC0PqTQ6jRNGZ0U0sKO8SCNxkfoNcyXMePcPuPnpykVbMi2vhCDU5BUw4lqy961b+CyWbTkgaJUfaL3Y/puTqTXsAbRG97WBVyb70z/o+T2e6TUdY++XiF/sJet+kwZOdfM1v+6Eimb90dlnWdC5v/8Rz77t8B4rRSM+vzxMMN4u4OzlIW+Ui8gnPauBIobp6NbVdLjFxhgzLU3BKlIwzf2iM/QumqZPiw8NepQUVHgXiWqNFp30T2rLLim5NA+DMDAnSBYrwnticJEmkDD5v/MbiTUBmNXuY6y9fouBgoAo+ssmyW3fhCEQGuIsgundQkFAGlH1+t6TpV/3FIPyhg77TsLjOcWUORm5xQXVZg/cDqw+41F2sc7ZeGEGc8iolZAh2f0cSSiIl/+RrpAYvPJXZnQGlmHeXCAaXJhNknOHK4eAfszwECKRns2R+L2faYNWjAmsaHsab6YbkqOGELDHyC5EgdKFo5zj5tNbBkToQMX3Nc8bu/52dDQkqsQ9QAhZhxYLVuuI6yScPUgoyfUdeRdkLDdHftZ7dbPPoSEBnGsvalInGKb0Rd2x0GtHB/jBFI/D01Vf9uFtQwsmkY0wkDwSzptjVaUUEQIilX+pRPIZn/izvVTi7aZG/imquCqIykUIgUhpjEWOIrM3IUwrjvmmQgjGMsBrVinM6kUovYEXi5mZQRfB0vRHuln3pViuBPieOEgDhQtOwyimYRdOxTPSAHxnMzVWoejZUyJudmFbFWG8nq45kSXzJiUFp0j/bd0WH4OoA4lgPLCx55bldfzfmp9MhXJmT1fQoUch6s50hZV5fIPjx3Q1cvHoSCwPcHbz7JBZ/U0vk/BxkMyiRhou/64UuMICldhPUvBjT1WiPoLSd3a1mRtfQ7tikTsVzAnYojwQoZPsXon32+OOhxMxrG7VaJveEcGVbnIQOp8ZNc8LgmfeSage0Y5dieiNrklmreIJK+Q/veRZK+9DBSp1TwO7dLBkZBKa3K4o0vITcYU0M2KWZTBSXtgYSdR8Fz4WAzjQ7NQNNAFjXJLVM7g6NKrcJ4l8lYA/dVFJkEpIMCbPEb/PPzwIZdjphPLFPTc1bgiT72CbLC+gygCwMdLHewpflLCLl9AkBWRLkdS8vvdOIDaZXuFG5QbP2gOvrO36pDYDaRHkemEIqjx9wuzrNfMFjgyo/qzBSrSorPDwkEcr5VwhbjI/JyV+eGp7Swk/EQPTfaDSmjO2fP+ijYCgPm0q+btWeaJN+nqmtKMQqsz7q5xpkKoG9b3yLldkYmpArtBoadqCr4C5Fc5UD3rFgImcpWzKQSfTZYoGbbM5U3pm9vtvjPVg9e9sqU8TmoV47YySjmH53nncUlM5v1egMmqZyaDErz/4V+bKbcN5ukGPhYZ3hgmGHZ6T9FAMX4gHJVtIvKzWxVMhEinKL2YgXgFFt/hCuVdvVUKhRZ5SRtyXBGF2L0xgTaBX36QtFsFHhZW3xScjncvkh4OP+mhMV9Jd+HbevlqGtwIlkjKDNaIl23UeAGvnmlG+2NKnW9J8b7H1+UaZh0R2uabhLUmqUxDKU2Z7d9Y5/+RqrLwBtQjvT/s/xAAmMO/nFk75fTKcvxB7pXI8+F43fAhZ62Wixj8HIY6um0+rC+mZF7xxXcCgxkAkMpCb2trbnO1g9SRBu1d3yAjhjR651kLUrA2+9/jgD3FCrSqXwlkjFVRNo1OZnfvqFV+glDKtl6rAzy6rlGzozxgohCfdYJrZ4gHJjdD60POpExelhZrtKOY0BuzTxSvtqXFHm9DvUCQ8QFS9mg8FmnIZB2yRa4hH2nnADcamKx8m9VRu8xksZlKbV0zRdhw/BIRLanWYyMJnBx81Xvo1fkgOKSSM2LoDVnknpd5VHvsEcSHx1hK7uND3uxcce+lEXBq8J78tNAUpn2CkpICU8g71r/wjMRnBC2+JRa5Y2B5JnVLIrZ3gW7gC+RGf4f1SecyRteRDVoHSghKgANqf4NpjiwXnMui9ph5BayIHCmxXqu1yBq2TtwykA8nGtBoepJd2rAImnjCfqbLCTWcZ4mO5+On91EYurAWriua/qos/GLKCdSIUjTR9N1SgFh7X90vVnrvWP9qa3ur0AotcExJAQghkQwpiY78MxXFqHeiUDoRwQ7d99/tMoWflKo5laUo9DXQrIHdzLfmJHKaOxfdkSYQGrvCOS3UXZheDhDtlJuqgu1csW6PNq/KONRF812uIXhCPhx+yntEKpjgXiRGzeVQTdb6CkgjElZjwbA3SUd+8Lk1IhE/99eiciDYa88E1i6IUwxlwJZIl4ReCTJzm9ab+ZzZghOU2YKMVUp8aeieUhYsHDfTI9fWakq9cTROfw6lwjSbBBf45bTIq1pQf+nIMdMcdWUrCJTG0QyXGgTgmfixsozI+2wUTBxptrweO2sLfcuGjufdAQhJN5AYzfHtCkZCE0Zx2NwL4eCmXYvws7MwYnp07xZohcaNGj5KoI9UFfs6AG/FCb+BNrpANzlEcylXU1jj6HuxuWAubyWKUf6wcOyO1UwEo4bFnPhIwmaoZ8ZsZofAIXaOmoNNOpvoKJIjSeYy8YMt0TUNn8XrFo2u4smkRXO0KGQaeG0sTtwCwi43U/0nlmZO3bZTwz7v9R2HAm3Gq/nZi+eU1XtBRs1Q7i6wKKlhD6XVyepvlv5o9IdFzZdj3deCwsEsU/IcUGUeIluCkEeFDab6V0B3qjqHe44lmzLCBIlwUGV1gD78goPfcVb/YdERIc9lwiqIx4jmchn6DpVFYWhGOEwKSkv2duNz1bQ+hrZg1nub7IRxL6rlzx7OaZTeuYue8NCoRvEh8z0HumTRwtv9dhVQ9G6tIWDfLIr1f8jjL3GUgjOWlEe+DfSX9+ZyJNLzUpOpzC9q0ox6r0EGdwhlAZr74y+9+gQz3SRCGGzLguQsB245oK9rEW6A4IMVjVAt3+GvXQaOlnQRwfgoXgSxII9qJLcZPOi7S0AA2zqftSQ2YDywn+A5Cuao4qTG80PcKZ+cnjf11wT2ZDpNfDQFmfMFEDliobcIsPTFExX4293XZtc/oIS46MbgGwhMk1DDBiT7JxRlh5aml6B7jaF7EJe/lBSfU2a/qG1fFs11zMmnrkb9bWn74hAQRkrWwzeIsFyL6qAgR6cK3tsPkLdt4A5Gb5YQCNMe2DvDx6z3Z3EdWYec5/LtKbhx0I50eLGX4kF8CP70VvnhCuqzIQ77R7Z+wHZ/NHovHEWyd/0F5e16DGaukYrvntoE1tDsDPFvu9VhkwM0Uk/llz3MOt0TE9Ys790a1Jf1Ffiz40s2iXA4jPkNZYoOHo66v7vT5Gy9qkqLghYj1OERWXV+hoqixvCAyXJrO5ERadHV31ujq9gAAAAAAAAAADRMWICYv"
+            }
+          ]
+        }
+      },
+      "recipientChangedResigned": {
+        "receipt": {
+          "payload": {
+            "version": 2,
+            "issuer": "https://api.example.com",
+            "resourceUrl": "https://api.example.com/premium-data",
+            "method": "GET",
+            "scheme": "exact",
+            "network": "eip155:42161",
+            "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+            "payTo": "0x76b4c56085ED136a8744D52bE956396624a730E8",
+            "amount": "1005000",
+            "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+            "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000b1",
+            "logIndex": 41,
+            "paymentId": null,
+            "responseStatus": null,
+            "responseContentType": "application/json",
+            "delivery": {
+              "mode": "body",
+              "sha256": "98cbaf8d7df338a7b9f0331693bd866d76be025663328afdaf6b9fee2a0a5813"
+            },
+            "keyDirectoryEpoch": 1,
+            "keyDirectoryDigest": "40b0560cd3637678eef1ff13743dfbac97ed6f153dcabebc536e3bc5e1e9e4a6",
+            "issuedAt": 1790473960,
+            "destination": {
+              "network": "eip155:8453",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "amount": "1000000",
+              "recipient": "0x1111111111111111111111111111111111111111",
+              "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000d1",
+              "logIndex": 7
+            }
+          },
+          "signatures": [
+            {
+              "alg": "ed25519",
+              "kid": "153053ad13ee065b",
+              "signature": "VANFTJGU7vrTKnFU2fu6qMygIJ0aIEAlZEswZfhtGrR5Sir2XghdDgX1iF0nrlSaWcI2yQmq8twEg4XXtamYDw=="
+            },
+            {
+              "alg": "ml-dsa-65",
+              "kid": "c47ca781ddf6ace8",
+              "signature": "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"
+            }
+          ]
+        }
+      },
+      "destinationAmountChangedResigned": {
+        "receipt": {
+          "payload": {
+            "version": 2,
+            "issuer": "https://api.example.com",
+            "resourceUrl": "https://api.example.com/premium-data",
+            "method": "GET",
+            "scheme": "exact",
+            "network": "eip155:42161",
+            "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+            "payTo": "0x76b4c56085ED136a8744D52bE956396624a730E8",
+            "amount": "1005000",
+            "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+            "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000b1",
+            "logIndex": 41,
+            "paymentId": null,
+            "responseStatus": null,
+            "responseContentType": "application/json",
+            "delivery": {
+              "mode": "body",
+              "sha256": "98cbaf8d7df338a7b9f0331693bd866d76be025663328afdaf6b9fee2a0a5813"
+            },
+            "keyDirectoryEpoch": 1,
+            "keyDirectoryDigest": "40b0560cd3637678eef1ff13743dfbac97ed6f153dcabebc536e3bc5e1e9e4a6",
+            "issuedAt": 1790473960,
+            "destination": {
+              "network": "eip155:8453",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "amount": "100000",
+              "recipient": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+              "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000d1",
+              "logIndex": 7
+            }
+          },
+          "signatures": [
+            {
+              "alg": "ed25519",
+              "kid": "153053ad13ee065b",
+              "signature": "GlcH/lHo+9sAL3EPckH6d89bEGBxm0YDp0yJ6DjNa6Wm0ks4KKkVmwBy6H7RgDwhM5iq4Qwnz+xtuZDaxtOWCw=="
+            },
+            {
+              "alg": "ml-dsa-65",
+              "kid": "c47ca781ddf6ace8",
+              "signature": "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"
+            }
+          ]
+        }
+      },
+      "destinationTransactionChangedResigned": {
+        "receipt": {
+          "payload": {
+            "version": 2,
+            "issuer": "https://api.example.com",
+            "resourceUrl": "https://api.example.com/premium-data",
+            "method": "GET",
+            "scheme": "exact",
+            "network": "eip155:42161",
+            "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+            "payTo": "0x76b4c56085ED136a8744D52bE956396624a730E8",
+            "amount": "1005000",
+            "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+            "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000b1",
+            "logIndex": 41,
+            "paymentId": null,
+            "responseStatus": null,
+            "responseContentType": "application/json",
+            "delivery": {
+              "mode": "body",
+              "sha256": "98cbaf8d7df338a7b9f0331693bd866d76be025663328afdaf6b9fee2a0a5813"
+            },
+            "keyDirectoryEpoch": 1,
+            "keyDirectoryDigest": "40b0560cd3637678eef1ff13743dfbac97ed6f153dcabebc536e3bc5e1e9e4a6",
+            "issuedAt": 1790473960,
+            "destination": {
+              "network": "eip155:8453",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "amount": "1000000",
+              "recipient": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+              "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000d2",
+              "logIndex": 7
+            }
+          },
+          "signatures": [
+            {
+              "alg": "ed25519",
+              "kid": "153053ad13ee065b",
+              "signature": "wC338p4NZyU9hOJ5ZoelExnEYD57QkT5luHLtBi6QWMcwhkELkt3GxWMAktJzA7vis+PKhCuaSifVODiz7GVDw=="
+            },
+            {
+              "alg": "ml-dsa-65",
+              "kid": "c47ca781ddf6ace8",
+              "signature": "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"
+            }
+          ]
+        }
+      },
+      "destinationNullResigned": {
+        "receipt": {
+          "payload": {
+            "version": 2,
+            "issuer": "https://api.example.com",
+            "resourceUrl": "https://api.example.com/premium-data",
+            "method": "GET",
+            "scheme": "exact",
+            "network": "eip155:42161",
+            "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+            "payTo": "0x76b4c56085ED136a8744D52bE956396624a730E8",
+            "amount": "1005000",
+            "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+            "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000b1",
+            "logIndex": 41,
+            "paymentId": null,
+            "responseStatus": null,
+            "responseContentType": "application/json",
+            "delivery": {
+              "mode": "body",
+              "sha256": "98cbaf8d7df338a7b9f0331693bd866d76be025663328afdaf6b9fee2a0a5813"
+            },
+            "keyDirectoryEpoch": 1,
+            "keyDirectoryDigest": "40b0560cd3637678eef1ff13743dfbac97ed6f153dcabebc536e3bc5e1e9e4a6",
+            "issuedAt": 1790473960,
+            "destination": null
+          },
+          "signatures": [
+            {
+              "alg": "ed25519",
+              "kid": "153053ad13ee065b",
+              "signature": "/crl2yK2QHtncmUd3oDfyeIPT6+xneDR9DhPPHB1BDzxhXjogF/IIVcg1E4mcMaHCQWU7XyaAPZgUFJur06jBg=="
+            },
+            {
+              "alg": "ml-dsa-65",
+              "kid": "c47ca781ddf6ace8",
+              "signature": "NH4dwrjMDCgMkY0aP8/IwJc3n65DhV16zp4IlaG8eTM5Vi5Nby8sOAeZ5/K3AgE/APrt2yi0Lqh2yrcfo63v7FwrIMFcgejYAlPEvjkAt5F0o0AYkrp123P3TYz2yd/AnOWW/OUg44O3t2DMP1lX5ptneOhOanYDqMM3RnBBy0vW+VwSJNI7coIXG0Oh4/FozysGvuQ8hao6dGZNN5SmPGXNKxQuzx07gSsUAGrjCqkesVvIfypU50+5RLbXdBrXRXAU3o1msV3Sq5wW8BtFMm3sydq4OutWfvvzCHlRts79+EnTUm/uTjFVeU2iTRvTbDNFkyO4dsplhOAmNNXRD03LZiItS005LpSKqjMbb2AP0sIN6I0PuhXpBfBtEO9rei0yZk/MxBkJHlFE6O1k504h1TFDUEiO62FBv0HqeJXTDkJP88ln9Y05wJfKk3HiDmS4dKtVUtEMOU+bZSftxRhNPRD/3tvBJEojHe3897iHwW+mNLYrgizynzkFFn9hNg0uqgMN1jTFuU+qsTVLSElYt+rWuxrvW1t36LyAWEKZKocKmclQ2ZFf19XFEF/5rp/3IAF5pk7bEl5AgAcWqRpRbi5SHV8Ev3u8XzyaAhOHInFgqNLOeOPfvzCE6N0R/Z1W2lwaV98yj2HfequxfNosLP8KAA/jz9x0uUqwXB/Cv7nAu0yW4c7BVxZy90Xp/uscRBrWAk8JIWtraHn1a64COcB1FBBfHlE8c5UndrZwUVkAcx+nz2cculHAgzF0+XWpjPmLz4HglK3LGoS3frr+hBlcGiT0Cdf15KMUV8kvAjtNlZg+6+CiYdLM0gVSY8n2jthATqeU/Rhi45Cxz5Y3e9vGEt43OitRgERkTOHeHXMVd+rwHg61n+7adp+3VCUOmm7fEis1N7+cYrPMeEHm9dD8IN4JH1BkFF8KqR1g2COx5xS7/YL8Wlc5QprUausr5tCV5EEi9fUvoA8VTEZneXHTOMmkbkt88oSsKqOKscQGAvdoAy6O2qEAxS+SK/NDN78Ii9aByxuWW7BOo2vDX4x6wvEMtazu4ivcd6aRIELl1P4gtsRix/tOtbJpVP+XruVPV0+ZJnVdamQmUXMDRd45941jRxWsfpU9e12Ydq4eo4ZUUGelMgWq4waWWFrXQ5lHkEH/ZnhiQAIvXglj8s9UstdOO49chVDBqEfpQqbNY3r4WtqVWbp+N5zAqfU+qdrnfEq4wCZgvn1Ok/lrz9Nv6OdeIg2ZwfJzkJWvNW+NCPaXzoXr6hkAhG7wduz2YQJqSpUR5pW/DJ/sFjuugHXfXwCDAF0xFkWYKHogQllwaYuvIgfVnT+4ShEonBvMAh6Nk3lEoPPdMtIJu5sq+5trn1Jc8Ph0ucgi/8xfDCQJQEFeeGoerjzIa7gr6ACfpWfRaonMnUKdg9CApC2S+RW8q4FYHFqxCBEuY/4B6xa+o5blZ8gX66ttQiMxbzSyYiLa3Fj1ipC4GGYgO6e1pzE/K3wz3zmUmM3LALVR+I0G62q1IVuvqPg5ET729I2MJzvgwaQFbhpa26sB7i+zqLpGJLNRBTVnPDPI2MWyhagr0UrEsH4XkVA9xblcvAL7WbbTIhnzk2Cnu2SNnk5dbNg7X9liTIFQtaFX4pRM4lG1BAfATxeMJO7HAbbcpSQXlSdCzndvL5vBZK2Y1VAxXNBCYsWywWz03+S2rCWxBZ9WpwGvfeq5LOc6oBlPGGkFRQcXHbrtIQaFdwH3ggV2fTt/4Z/whrTxtXFIWTWX8Q1Y04gvz4GNn6F5vlBi+BYdtyI9NOozqYevgkzSxHKE/Asu+WVNWYqbAcjXhrvupgU6QS6E2PrO2BfmFl/ZK/eOtdb+ThcT+YHvPSENudhzgcJBfpYjFGnXEeNfekiwUBKVSqd1QLvZsUDooD41AbXjB600x2wPdTWjbQaMHmx8GOiosr27CWkb/J95sxA1X+rTXRwQz5BiqgCltOcWYVsgD91OMUvOiGK4x9cIThnPy0uUANaP6IkLPNB9TVMlYSjvMhV/ylfc8IxZ5cOyEJp84/thFPxo+iHSwA5eHhW93DDB2fpKdy9CO7itYMkl7um1ccC5bt6OeW7WTDX+w7L2NkGe8Y0QbdUAA3zzqmkwsi9Lx632Z6oiNDvD7N7BXGjBz6MODJH/5pf5jHE6iAEtKJRTMhwLRclcsacUyRedCsLh7rY22qlRP9wwh2ZOIgt/feOvrw7IuCt441Ry78kzocGw+G7DQKCGzaqDuS9Y+dTwoB1H7hcQ+gSBCsSW30Ph7keQFAocNbdgbdj9jnk3ukXmwsRU2IsdzGo3BgE0spkwD1l9fMwXDYWqJaQCvtdMDy4dQqsS/Kq1VNtvX+JFTWIEF9PvU1ArD2AWBV3lkGpjU7i5pBoFXRmawIOrqQ/lCL0aPZj6HRyq0taNMDqrPCwVvOOyEIHpHt3hlLs5AjIIEP79naP/gY6dQk80wAkIE61QdTYqBlA+QB2YtUe3jOnD+mskyLIJV8NKRPppdvwWtgY53B+KhpEPRX4wrf8beT7/47q12OUUTmt1rvPHP2WKiNK2nPCtkSRmpCPowY+1wXQAhVrn8/k+NBL2XbJjTgwRhdiAVadHEtnxRF5aMecOVHg3h3X8t/QGSadQK8JZgim4rbs7I0Wy5NdLP7l+d0Ne4Lk2t0Ts4x2sJqeQor3NKHGvbx588uyfkdt1Z/oxLaTcm3sQ5KE06SekqNkEcgEcWMXviwHgNw8zX88/XVRd4rZAHDn+C5x83tHzIv0kZ+oGQZUmtAiLUGTJn6jWAziWBlF7xRkIAMX036ZK3lpF3igR8PJb9IyFK2NpfPojU1H+nJxH9yp0TAu6Bo2DUYfhAtu+zYxidD0T9JOZDP6gWt2Wx7pBjgKEBDPiBNbjAvqMUVVtgX0/0RXWMc9RHK0DbHe5p4rUH05WZKpNuy22gA0SVTnp4J4FqyLyFRpD/wgUNeHA7kEFSoZ5+A6cg4Q3YDJX8uYfMPLlisjqljZHndqWvcRpufeX2hTryuCDL5f7B51mwZ2xIOVkcgh3PTFEBlAR44de+T+h2hSBMyALfi1gzKlxnMeLkgySadpi5ECvVmg6gMpYGmQqPXTHUVetMkszefSvL7SahRLEmZ0AVOq2QtwogHVkc0emCOZ8TfE8LT8q8q8RAfSBREZK67hA+e6+VPtuAWWYNbWkOMjPNptv7mKHFnbl39yUn+vqKd/2lndChmFivxERDHhGJAlxe0HDWKD3JWYdusVVUc4tcBKgcP1ewloHiWRBkPNz6Q0d3NKlrXzt2fU22/NNVCUivEYzc2vbAbsNd/DybN/6sJB7aE4/L4XRuSG779eTlSDgQZrL4ONtm8hDye4UP1YDbc6Qpj7uMYYgnbvCTbJTU5dK2V5cS8IrNB2QrRDIDbKx9Kj43hLUk8ULA7S6wBXWry9FSPF/J/eTsM5HdiqlsjwC4qHUu3OpubbdThVRfs9GsnGRzkSWrUmRWwfe3FOqvzWm2jXdqnfMNdasP/DUKenf3b6LYjbeKFUzjq8NGetWwO/5IQUyEPZ3T6H2ocqU+qScNWJNHnIMMLcdQLp3bbxoV/fiDdMxRQwrz3iL9PpLHALxrppyG6VCQXlMXHjJ83EPvr1zW34CZalDP654bHikmKka5VO1UmycV+OKJ2YaJf+QjhrBtkfVaL8CmVZ9S6fLEpHwR8v6gq2M0/ByiSu3OcgS7TJVUtvKK0djndgttXL8VjHq8aMKL795asX2xsc9sgg+NY503isKz7560gNLE9iTXhcn+l0oPJ26qAF3BJw2G1siF/8kCaflcXjkUfPWm5G0pqF3DKh/miu54PZSRbpOJBpDnf4uMO4cLvlRv8oWAOwi/3WALl4RPtYnCSAN9jEUbY5eZQQQpfrPmrPmSSVC6FDNKPonvi3Ui+G999dJCfGNVDZ3YKw4fjP2lmt2KM9Z68aguHOQNyTuoqN46+eVf/9Zr1rimJ9yjwnZ6UV2thmgaq2tqwORpKECs3QxjJ+SlThyF7rbTxZQdYDe6qNDYm4TwaseI3ejpYMD8NMD/tIEUYrAVC+7//rfOD+J4IMUyQuAnrNK5mQU3P6bMXGk/pX5iKYTb3DsoYQjeZzupZKOuneHsJ9tL4NGKQHFrPUGJxgz4V7Mfagq2ONw2mOpgTTIBBrruS9gacuQAx/yca11LwoKjqtlQMF/3Ox4bzcIekoj/1E32+taACTe7k+bkTCfhIz+nVmmOxbrPwhhaX1cAfoGP2t6Gqp35PD2TrdT3C9mAbD2Oah5PeGGAotZdGqGb9/tcqcw0X0NAr0ZojAuFrwfNzpOUpKetMriFVF7ihIVO0VUf/AXHJzF5RRld9faAg0SJi93sQAAAAAAAAAAAAAAAAAAAAAACg4VGh8m"
+            }
+          ]
+        }
+      },
+      "destinationNotInTerms": {
+        "receipt": {
+          "payload": {
+            "version": 2,
+            "issuer": "https://api.example.com",
+            "resourceUrl": "https://api.example.com/premium-data",
+            "method": "GET",
+            "scheme": "exact",
+            "network": "eip155:8453",
+            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+            "payTo": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+            "amount": "10000",
+            "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+            "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000a1",
+            "logIndex": 312,
+            "paymentId": null,
+            "responseStatus": null,
+            "responseContentType": "application/json",
+            "delivery": {
+              "mode": "body",
+              "sha256": "98cbaf8d7df338a7b9f0331693bd866d76be025663328afdaf6b9fee2a0a5813"
+            },
+            "keyDirectoryEpoch": 1,
+            "keyDirectoryDigest": "40b0560cd3637678eef1ff13743dfbac97ed6f153dcabebc536e3bc5e1e9e4a6",
+            "issuedAt": 1790473960,
+            "destination": {
+              "network": "eip155:8453",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "amount": "1000000",
+              "recipient": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+              "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000d1",
+              "logIndex": 7
+            }
+          },
+          "signatures": [
+            {
+              "alg": "ed25519",
+              "kid": "153053ad13ee065b",
+              "signature": "hAB7tn8lKWT1CxcTeKjTAjpkDviULOBTgIKqK4hNbbF8V0mczIBeZaNUR3EhG3k+NaGk8uHZDFPNI0IS3Vs4CA=="
+            },
+            {
+              "alg": "ml-dsa-65",
+              "kid": "c47ca781ddf6ace8",
+              "signature": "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"
+            }
+          ]
+        }
+      },
+      "destinationMissing": {
+        "receipt": {
+          "payload": {
+            "version": 2,
+            "issuer": "https://api.example.com",
+            "resourceUrl": "https://api.example.com/premium-data",
+            "method": "GET",
+            "scheme": "exact",
+            "network": "eip155:8453",
+            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+            "payTo": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+            "amount": "10000",
+            "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+            "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000a1",
+            "logIndex": 312,
+            "paymentId": null,
+            "responseStatus": null,
+            "responseContentType": "application/json",
+            "delivery": {
+              "mode": "body",
+              "sha256": "98cbaf8d7df338a7b9f0331693bd866d76be025663328afdaf6b9fee2a0a5813"
+            },
+            "keyDirectoryEpoch": 1,
+            "keyDirectoryDigest": "40b0560cd3637678eef1ff13743dfbac97ed6f153dcabebc536e3bc5e1e9e4a6",
+            "issuedAt": 1790473960
+          },
+          "signatures": [
+            {
+              "alg": "ed25519",
+              "kid": "153053ad13ee065b",
+              "signature": "5YmZeGnZ+oAszeiLk2TWCMCWucQ29QMdsZNyobk4xX/6cmjKhNVQbluKSjafdiuBhBIo0VH9PKOFPCOdNFOwDw=="
+            },
+            {
+              "alg": "ml-dsa-65",
+              "kid": "c47ca781ddf6ace8",
+              "signature": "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"
+            }
+          ]
+        }
+      },
+      "destinationInVersion1": {
+        "receipt": {
+          "payload": {
+            "version": 1,
+            "issuer": "https://api.example.com",
+            "resourceUrl": "https://api.example.com/premium-data",
+            "method": "GET",
+            "scheme": "exact",
+            "network": "eip155:8453",
+            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+            "payTo": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+            "amount": "10000",
+            "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+            "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000a1",
+            "logIndex": 312,
+            "paymentId": null,
+            "responseStatus": null,
+            "responseContentType": "application/json",
+            "delivery": {
+              "mode": "body",
+              "sha256": "98cbaf8d7df338a7b9f0331693bd866d76be025663328afdaf6b9fee2a0a5813"
+            },
+            "keyDirectoryEpoch": 1,
+            "keyDirectoryDigest": "40b0560cd3637678eef1ff13743dfbac97ed6f153dcabebc536e3bc5e1e9e4a6",
+            "issuedAt": 1790473960,
+            "destination": null
+          },
+          "signatures": [
+            {
+              "alg": "ed25519",
+              "kid": "153053ad13ee065b",
+              "signature": "6n8XUjcCDN2+ZlwsngUrAAzeaRX0eKk0X7H278yGJw3AmD3RCMF6htwrwmH1wjWZLeTNskD6AHNLHrOgsQnzBw=="
+            },
+            {
+              "alg": "ml-dsa-65",
+              "kid": "c47ca781ddf6ace8",
+              "signature": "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"
+            }
+          ]
+        }
+      },
+      "unknownVersion": {
+        "receipt": {
+          "payload": {
+            "version": 3,
+            "issuer": "https://api.example.com",
+            "resourceUrl": "https://api.example.com/premium-data",
+            "method": "GET",
+            "scheme": "exact",
+            "network": "eip155:42161",
+            "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+            "payTo": "0x76b4c56085ED136a8744D52bE956396624a730E8",
+            "amount": "1005000",
+            "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+            "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000b1",
+            "logIndex": 41,
+            "paymentId": null,
+            "responseStatus": null,
+            "responseContentType": "application/json",
+            "delivery": {
+              "mode": "body",
+              "sha256": "98cbaf8d7df338a7b9f0331693bd866d76be025663328afdaf6b9fee2a0a5813"
+            },
+            "keyDirectoryEpoch": 1,
+            "keyDirectoryDigest": "40b0560cd3637678eef1ff13743dfbac97ed6f153dcabebc536e3bc5e1e9e4a6",
+            "issuedAt": 1790473960,
+            "destination": {
+              "network": "eip155:8453",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "amount": "1000000",
+              "recipient": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+              "transaction": "0x5c6e0000000000000000000000000000000000000000000000000000000000d1",
+              "logIndex": 7
+            }
+          },
+          "signatures": [
+            {
+              "alg": "ed25519",
+              "kid": "153053ad13ee065b",
+              "signature": "gnZVOm7ZdR2lh/Ye96RyXfpbG2SnIfl9gUX35V789AgS6jwqCdXg7Jep4ghBCExVVGUUbS5gBjJtLzvv40vCDA=="
+            },
+            {
+              "alg": "ml-dsa-65",
+              "kid": "c47ca781ddf6ace8",
+              "signature": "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"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "expectedVerdicts": [
+    {
+      "id": "version2/oneTransfer/session",
+      "vector": "/version2/fixtures/oneTransfer",
+      "path": "session",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/oneTransfer/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/endToEnd/settle"
+        },
+        "requirements": {
+          "$ref": "/endToEnd/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "pass",
+        "delivery": "pass"
+      },
+      "valid": true,
+      "longTermEvidence": false,
+      "reason": null,
+      "note": "The endToEnd payment as a version 2 receipt: destination is present and null."
+    },
+    {
+      "id": "version2/oneTransfer/archival",
+      "vector": "/version2/fixtures/oneTransfer",
+      "path": "archival",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/oneTransfer/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/endToEnd/settle"
+        },
+        "requirements": {
+          "$ref": "/endToEnd/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "pass",
+        "delivery": "pass"
+      },
+      "valid": true,
+      "longTermEvidence": true,
+      "reason": null,
+      "note": "The endToEnd payment as a version 2 receipt: destination is present and null."
+    },
+    {
+      "id": "version2/twoTransfers/session",
+      "vector": "/version2/fixtures/twoTransfers",
+      "path": "session",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/twoTransfers/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "pass",
+        "delivery": "pass"
+      },
+      "valid": true,
+      "longTermEvidence": false,
+      "reason": null,
+      "note": "Every member of destination equals the accepted terms and the SettleResponse."
+    },
+    {
+      "id": "version2/twoTransfers/archival",
+      "vector": "/version2/fixtures/twoTransfers",
+      "path": "archival",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/twoTransfers/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "pass",
+        "delivery": "pass"
+      },
+      "valid": true,
+      "longTermEvidence": true,
+      "reason": null,
+      "note": "Every member of destination equals the accepted terms and the SettleResponse."
+    },
+    {
+      "id": "version2/twoTransfersHashNotReported/session",
+      "vector": "/version2/fixtures/twoTransfersHashNotReported",
+      "path": "session",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/twoTransfersHashNotReported/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settleHashNotReported"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "pass",
+        "delivery": "pass"
+      },
+      "valid": true,
+      "longTermEvidence": false,
+      "reason": null,
+      "note": "The SettleResponse has no destinationTxHash, so transaction and logIndex are null."
+    },
+    {
+      "id": "version2/twoTransfersHashNotReported/archival",
+      "vector": "/version2/fixtures/twoTransfersHashNotReported",
+      "path": "archival",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/twoTransfersHashNotReported/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settleHashNotReported"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "pass",
+        "delivery": "pass"
+      },
+      "valid": true,
+      "longTermEvidence": true,
+      "reason": null,
+      "note": "The SettleResponse has no destinationTxHash, so transaction and logIndex are null."
+    },
+    {
+      "id": "version2/recipientChanged/session",
+      "vector": "/version2/fixtures/recipientChanged",
+      "path": "session",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/recipientChanged/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": false,
+      "reason": {
+        "level": "authentic",
+        "code": "SIGNATURE_INVALID"
+      },
+      "note": "destination.recipient edited after signing."
+    },
+    {
+      "id": "version2/recipientChanged/archival",
+      "vector": "/version2/fixtures/recipientChanged",
+      "path": "archival",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/recipientChanged/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": false,
+      "reason": {
+        "level": "authentic",
+        "code": "SIGNATURE_INVALID"
+      },
+      "note": "destination.recipient edited after signing."
+    },
+    {
+      "id": "version2/recipientChangedResigned/session",
+      "vector": "/version2/fixtures/recipientChangedResigned",
+      "path": "session",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/recipientChangedResigned/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": false,
+      "reason": {
+        "level": "settlement",
+        "code": "SETTLEMENT_MISMATCH"
+      },
+      "note": "The issuer itself signed another recipient. Only the accepted terms catch it."
+    },
+    {
+      "id": "version2/recipientChangedResigned/archival",
+      "vector": "/version2/fixtures/recipientChangedResigned",
+      "path": "archival",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/recipientChangedResigned/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": true,
+      "reason": {
+        "level": "settlement",
+        "code": "SETTLEMENT_MISMATCH"
+      },
+      "note": "The issuer itself signed another recipient. Only the accepted terms catch it."
+    },
+    {
+      "id": "version2/destinationAmountChangedResigned/session",
+      "vector": "/version2/fixtures/destinationAmountChangedResigned",
+      "path": "session",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/destinationAmountChangedResigned/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": false,
+      "reason": {
+        "level": "settlement",
+        "code": "SETTLEMENT_MISMATCH"
+      },
+      "note": "destination.amount is not the accepted one."
+    },
+    {
+      "id": "version2/destinationAmountChangedResigned/archival",
+      "vector": "/version2/fixtures/destinationAmountChangedResigned",
+      "path": "archival",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/destinationAmountChangedResigned/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": true,
+      "reason": {
+        "level": "settlement",
+        "code": "SETTLEMENT_MISMATCH"
+      },
+      "note": "destination.amount is not the accepted one."
+    },
+    {
+      "id": "version2/destinationTransactionChangedResigned/session",
+      "vector": "/version2/fixtures/destinationTransactionChangedResigned",
+      "path": "session",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/destinationTransactionChangedResigned/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": false,
+      "reason": {
+        "level": "settlement",
+        "code": "SETTLEMENT_MISMATCH"
+      },
+      "note": "destination.transaction is not SettleResponse.extra.destinationTxHash."
+    },
+    {
+      "id": "version2/destinationTransactionChangedResigned/archival",
+      "vector": "/version2/fixtures/destinationTransactionChangedResigned",
+      "path": "archival",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/destinationTransactionChangedResigned/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": true,
+      "reason": {
+        "level": "settlement",
+        "code": "SETTLEMENT_MISMATCH"
+      },
+      "note": "destination.transaction is not SettleResponse.extra.destinationTxHash."
+    },
+    {
+      "id": "version2/destinationNullResigned/session",
+      "vector": "/version2/fixtures/destinationNullResigned",
+      "path": "session",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/destinationNullResigned/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": false,
+      "reason": {
+        "level": "settlement",
+        "code": "SETTLEMENT_MISMATCH"
+      },
+      "note": "The accepted terms have a destination and the receipt says there was none."
+    },
+    {
+      "id": "version2/destinationNullResigned/archival",
+      "vector": "/version2/fixtures/destinationNullResigned",
+      "path": "archival",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/destinationNullResigned/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": true,
+      "reason": {
+        "level": "settlement",
+        "code": "SETTLEMENT_MISMATCH"
+      },
+      "note": "The accepted terms have a destination and the receipt says there was none."
+    },
+    {
+      "id": "version2/destinationNotInTerms/session",
+      "vector": "/version2/fixtures/destinationNotInTerms",
+      "path": "session",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/destinationNotInTerms/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/endToEnd/settle"
+        },
+        "requirements": {
+          "$ref": "/endToEnd/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": false,
+      "reason": {
+        "level": "settlement",
+        "code": "SETTLEMENT_MISMATCH"
+      },
+      "note": "The receipt names a second transfer that the accepted terms do not have."
+    },
+    {
+      "id": "version2/destinationNotInTerms/archival",
+      "vector": "/version2/fixtures/destinationNotInTerms",
+      "path": "archival",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/destinationNotInTerms/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/endToEnd/settle"
+        },
+        "requirements": {
+          "$ref": "/endToEnd/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "pass",
+        "authentic": "pass",
+        "trusted": "pass",
+        "settlement": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": true,
+      "reason": {
+        "level": "settlement",
+        "code": "SETTLEMENT_MISMATCH"
+      },
+      "note": "The receipt names a second transfer that the accepted terms do not have."
+    },
+    {
+      "id": "version2/destinationMissing/session",
+      "vector": "/version2/fixtures/destinationMissing",
+      "path": "session",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/destinationMissing/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/endToEnd/settle"
+        },
+        "requirements": {
+          "$ref": "/endToEnd/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": false,
+      "reason": {
+        "level": "integrity",
+        "code": "PAYLOAD_FIELDS"
+      },
+      "note": "Version 2 without the member. Absent is not null."
+    },
+    {
+      "id": "version2/destinationMissing/archival",
+      "vector": "/version2/fixtures/destinationMissing",
+      "path": "archival",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/destinationMissing/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/endToEnd/settle"
+        },
+        "requirements": {
+          "$ref": "/endToEnd/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": false,
+      "reason": {
+        "level": "integrity",
+        "code": "PAYLOAD_FIELDS"
+      },
+      "note": "Version 2 without the member. Absent is not null."
+    },
+    {
+      "id": "version2/destinationInVersion1/session",
+      "vector": "/version2/fixtures/destinationInVersion1",
+      "path": "session",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/destinationInVersion1/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/endToEnd/settle"
+        },
+        "requirements": {
+          "$ref": "/endToEnd/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": false,
+      "reason": {
+        "level": "integrity",
+        "code": "PAYLOAD_FIELDS"
+      },
+      "note": "Version 1 keeps its nineteen members."
+    },
+    {
+      "id": "version2/destinationInVersion1/archival",
+      "vector": "/version2/fixtures/destinationInVersion1",
+      "path": "archival",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/destinationInVersion1/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/endToEnd/settle"
+        },
+        "requirements": {
+          "$ref": "/endToEnd/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": false,
+      "reason": {
+        "level": "integrity",
+        "code": "PAYLOAD_FIELDS"
+      },
+      "note": "Version 1 keeps its nineteen members."
+    },
+    {
+      "id": "version2/unknownVersion/session",
+      "vector": "/version2/fixtures/unknownVersion",
+      "path": "session",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/unknownVersion/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": false,
+      "reason": {
+        "level": "integrity",
+        "code": "PAYLOAD_VERSION"
+      },
+      "note": "A version the verifier does not know, with the member set of version 2. The code shows that version was checked first."
+    },
+    {
+      "id": "version2/unknownVersion/archival",
+      "vector": "/version2/fixtures/unknownVersion",
+      "path": "archival",
+      "offline": false,
+      "inputs": {
+        "receipt": {
+          "$ref": "/version2/fixtures/unknownVersion/receipt"
+        },
+        "directory": {
+          "$ref": "/endToEnd/directory"
+        },
+        "pinnedGovernanceKeys": {
+          "$ref": "/endToEnd/governanceKeys"
+        },
+        "now": {
+          "$ref": "/endToEnd/now"
+        },
+        "settle": {
+          "$ref": "/version2/settle"
+        },
+        "requirements": {
+          "$ref": "/version2/requirements"
+        },
+        "resourceUrl": {
+          "$ref": "/endToEnd/resourceUrl"
+        },
+        "method": "GET",
+        "responseBody": {
+          "$ref": "/endToEnd/body"
+        }
+      },
+      "levels": {
+        "integrity": "fail"
+      },
+      "valid": false,
+      "longTermEvidence": false,
+      "reason": {
+        "level": "integrity",
+        "code": "PAYLOAD_VERSION"
+      },
+      "note": "A version the verifier does not know, with the member set of version 2. The code shows that version was checked first."
+    }
+  ]
+}

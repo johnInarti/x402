@@ -788,8 +788,8 @@ framing registered for that transport. Implementations MUST document what they h
 - **What a receipt proves.** A valid receipt proves that the issuer's authorized key signed the stated settlement
   locator and content commitment at `issuedAt`. It does not prove that the content is correct, lawful or useful, and
   it does not by itself prove that the transfer happened — check `transaction`/`logIndex` on chain for that.
-- **Two transfers, one signed link.** With a `destination` (§5.2.1), each transfer can be checked on its own network.
-  That the deposit caused the delivery is the issuer's signed statement; neither network shows it.
+- **Two transfers, one signed link.** With a `destination` (§5.2.1), each transfer can be checked on its own chain. That
+  the first one paid for the second is the issuer's signed word.
 - **Self-issued.** The issuer is normally the seller. A receipt is therefore an admission by the seller, which is
   what a buyer needs in a dispute; it is not an independent witness. Independent attestation requires a
   third-party issuer accepted by explicit verifier policy (§8.2).
@@ -1056,6 +1056,10 @@ Appendix B; networks, addresses and transactions are placeholders. Among the rej
 `amount`, `recipient` or `transaction`, a second transfer that was left out or invented, a missing or additional
 member, and an unknown version. One case is not specific to version 2: a receipt whose `ed25519` signature is broken
 and whose `ml-dsa-65` signature is good fails on both paths (§6.1).
+
+`delivery-receipt.v2.frijolito.vectors.json` has 24 more runs, contributed by Frijolito (@slyaidevelop). It is an
+overlay: its members are added to `delivery-receipt.vectors.json`, and its `expectedVerdicts` are read against the
+result. `PAYLOAD_VERSION` is compared there too.
 
 ## Appendix B. End-to-end vector
 
